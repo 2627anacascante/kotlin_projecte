@@ -1,20 +1,45 @@
 package com.example.myapplication
 
-/** Model de dades d'una fila de la llista. */
-data class Usuari(val nom: String, val estudis: String, val ambit: String, val edat: Int)
+data class Usuari(
+    val id: Int,
+    val nom: String,
+    val estudis: String,
+    val ambit: Ambit,
+    val edat: Int
+)
 
-/**
- * Dades de prova en memòria. Viuen aquí (i no al Fragment) perquè cada cop que
- * naveguem es crea un UsuarisFragment nou i la llista es perdria.
- * Més endavant es canviarà per una base de dades.
- */
+/** MODEL — La llista COMPLETA d'usuaris. Només la modifica el ViewModel. */
 object RepositoriUsuaris {
-    val usuaris = mutableListOf(
-        Usuari("Pep", "FP", "Tecnologia", 27),
-        Usuari("Marta", "Batxillerat", "Salut", 17),
-        Usuari("Joan", "ESO", "Art i disseny", 15),
-        Usuari("Laia", "Grau", "Educació", 22),
-        Usuari("Nil", "FP", "Enginyeria", 19),
-        Usuari("Aina", "Batxillerat", "Informàtica", 18)
+
+    private val usuaris = mutableListOf(
+        Usuari(1, "Pep", "FP", Ambit.INFORMATICA, 27),
+        Usuari(2, "Marta", "Batxillerat", Ambit.SANITAT, 17),
+        Usuari(3, "Joan", "ESO", Ambit.ART, 15),
+        Usuari(4, "Laia", "Grau", Ambit.EDUCACIO, 22),
+        Usuari(5, "Nil", "FP", Ambit.ENGINYERIA, 19),
+        Usuari(6, "Aina", "Batxillerat", Ambit.INFORMATICA, 18)
     )
+
+    private var nextId = 7
+
+    /** Retorna l'id actual i després l'incrementa: 7, 8, 9... */
+    fun getNextId(): Int = nextId++
+
+    /** Una CÒPIA de la llista: ningú la pot modificar des de fora. */
+    fun tots(): List<Usuari> = usuaris.toList()
+
+    fun getUsuariById(id: Int): Usuari? = usuaris.find { it.id == id }
+
+    fun afegir(usuari: Usuari) {
+        usuaris.add(usuari)
+    }
+
+    fun modificar(usuari: Usuari) {
+        val posicio = usuaris.indexOfFirst { it.id == usuari.id }
+        if (posicio != -1) usuaris[posicio] = usuari
+    }
+
+    fun eliminar(id: Int) {
+        usuaris.removeAll { it.id == id }
+    }
 }

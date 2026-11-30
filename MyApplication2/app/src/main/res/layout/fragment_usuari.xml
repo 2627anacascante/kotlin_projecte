@@ -35,9 +35,11 @@
                 app:icon="@drawable/ic_questionari" />
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilNom"
                 style="@style/CampText"
                 android:hint="@string/hint_nom">
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etNom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
@@ -45,24 +47,71 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilEdat"
                 style="@style/CampText"
                 android:hint="@string/hint_edat">
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etEdat"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
                     android:inputType="number" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/CampText"
-                android:hint="@string/hint_ambit">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:layout_width="match_parent"
+            <TextView
+                style="@style/TextEtiqueta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/hint_ambit" />
+
+            <!-- L'àmbit és un conjunt fix d'opcions: millor Chips de selecció que text lliure -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipsAmbit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:singleSelection="true">
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipInformatica"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:importantForAutofill="no"
-                    android:inputType="text" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:text="@string/informatica" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipSanitat"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sanitat" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEducacio"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/educacio" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipArt"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/art" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEnginyeria"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/enginyeria" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                android:id="@+id/txtErrorAmbit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/error_ambit"
+                android:textColor="@color/error"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/CampText"
@@ -75,9 +124,11 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilEstudis"
                 style="@style/CampText"
                 android:hint="@string/hint_estudis">
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etEstudis"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"

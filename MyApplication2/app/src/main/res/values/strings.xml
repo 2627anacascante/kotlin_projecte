@@ -136,4 +136,23 @@
     <string name="error_email">Correu no vàlid (exemple: nom@domini.cat)</string>
     <string name="compte_creat">Compte creat correctament</string>
 
+    <!-- ACT07.2 -->
+    <string name="titol_nou_usuari">Nou usuari</string>
+    <string name="titol_editar_usuari">Editar usuari</string>
+    <string name="accio_editar">editar</string>
+    <string name="desc_esborrar_nom">Esborrar %1$s</string>
+    <string name="error_edat">Edat entre 12 i 99</string>
+    <string name="error_ambit">Tria un àmbit</string>
+    <string name="treure_filtre">Treure filtre</string>
+    <string name="resum_filtre">Mostrant %1$d de %2$d usuaris</string>
+    <string name="llista_buida">Cap usuari compleix el filtre. Prova de treure algun criteri.</string>
+    <string name="rang_edat_titol">Rang d\'edat</string>
+    <string name="rang_edat">Entre %1$d i %2$d anys</string>
+    <string name="accio_cerca">Cercar</string>
+    <string name="hint_cerca">Cerca per nom</string>
+    <string name="toast_usuari_afegit">Usuari afegit</string>
+    <string name="toast_usuari_modificat">Usuari modificat</string>
+    <string name="toast_usuari_eliminat">Usuari eliminat</string>
+    <string name="dialeg_text_usuari">S\'esborrarà %1$s de la llista.</string>
+
 </resources>

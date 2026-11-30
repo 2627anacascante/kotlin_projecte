@@ -13,11 +13,43 @@
         android:background="@color/superficie"
         app:logo="@drawable/ic_logo"
         app:logoDescription="@string/desc_logo"
-        app:menu="@menu/menu_llista"
+        app:menu="@menu/menu_usuaris"
         app:title="@string/titol_usuaris"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Franja que només es veu quan hi ha un filtre actiu -->
+    <LinearLayout
+        android:id="@+id/franjaFiltre"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/superficie"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/barra"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/txtResumFiltre"
+            style="@style/TextNormal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityLiveRegion="polite" />
+
+        <Button
+            android:id="@+id/btnTreureFiltre"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/treure_filtre" />
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/llista"
@@ -27,12 +59,26 @@
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:layout_constraintTop_toBottomOf="@id/barra"
+        app:layout_constraintTop_toBottomOf="@id/franjaFiltre"
         app:layout_constraintBottom_toTopOf="@id/navInferior"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         tools:itemCount="6"
         tools:listitem="@layout/item_usuari" />
+
+    <TextView
+        android:id="@+id/txtLlistaBuida"
+        style="@style/TextNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="32dp"
+        android:gravity="center"
+        android:text="@string/llista_buida"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/llista"
+        app:layout_constraintBottom_toBottomOf="@id/llista"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/navInferior"
