@@ -67,7 +67,7 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) {
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
                 val posicio = viewHolder.bindingAdapterPosition
-                if (posicio == RecyclerView.NO_POSITION) return
+                if (posicio != RecyclerView.NO_POSITION) return
                 confirmarEsborrar(adapter.usuariA(posicio), posicio)
             }
         }
@@ -107,10 +107,10 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) {
     }
 
     private fun observeViewModel() {
-        viewModel.usuaris.observe(viewLifecycleOwner) { usuaris ->
-            adapter.updateList(usuaris)
-            txtBuida.isVisible = usuaris.isEmpty()
-            txtResum.text = getString(R.string.resum_filtre, usuaris.size, viewModel.total.value ?: 0)
+        viewModel.usuaris.observe(viewLifecycleOwner) { it ->
+            adapter.updateList(it)
+            txtBuida.isVisible = it.isEmpty()
+            txtResum.text = getString(R.string.resum_filtre, it.size, viewModel.total.value ?: 0)
         }
         viewModel.filtre.observe(viewLifecycleOwner) { filtre ->
             franjaFiltre.isVisible = filtre.esActiu
