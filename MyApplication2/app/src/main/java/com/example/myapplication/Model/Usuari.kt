@@ -1,12 +1,13 @@
 package com.example.myapplication
 
+@Parcelize
 data class Usuari(
     val id: Int,
     val nom: String,
     val estudis: String,
     val ambit: Ambit,
     val edat: Int
-)
+): Parcelable
 
 /** MODEL — La llista COMPLETA d'usuaris. Només la modifica el ViewModel. */
 object RepositoriUsuaris {

@@ -1,0 +1,46 @@
+{
+  "usuaris": [
+    {
+      "id": 1,
+      "nom": "Pep",
+      "estudis": "FP",
+      "ambit": "INFORMATICA",
+      "edat": 27
+    },
+    {
+      "id": 2,
+      "nom": "Marta",
+      "estudis": "Batxillerat",
+      "ambit": "SANITAT",
+      "edat": 17
+    },
+    {
+      "id": 3,
+      "nom": "Joan",
+      "estudis": "ESO",
+      "ambit": "ART",
+      "edat": 15
+    },
+    {
+      "id": 4,
+      "nom": "Laia",
+      "estudis": "Grau",
+      "ambit": "EDUCACIO",
+      "edat": 22
+    },
+    {
+      "id": 5,
+      "nom": "Nil",
+      "estudis": "FP",
+      "ambit": "ENGINYERIA",
+      "edat": 19
+    },
+    {
+      "id": 6,
+      "nom": "Aina",
+      "estudis": "Batxillerat",
+      "ambit": "INFORMATICA",
+      "edat": 18
+    }
+  ]
+}

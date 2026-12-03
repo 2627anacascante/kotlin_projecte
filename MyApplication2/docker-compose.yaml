@@ -1,0 +1,13 @@
+services:
+  jsonserver:
+    build: .
+    container_name: reserves-json-server
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./app/src/main/java/com/example/myapplication/jsonserverdb/db.json:/app/db.json
+    restart: unless-stopped
+
+#smix- compartir carpetas en vvox
+
+#llama al dockerfile, abre puerto 3000
