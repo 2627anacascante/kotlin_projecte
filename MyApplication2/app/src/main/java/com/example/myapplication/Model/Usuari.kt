@@ -1,13 +1,19 @@
 package com.example.myapplication
 
-@Parcelize
+import android.os.Parcelable
+//import kotlinx.parcelize.Parcelize
+
+
+
+//@Parcelize
 data class Usuari(
     val id: Int,
     val nom: String,
     val estudis: String,
     val ambit: Ambit,
     val edat: Int
-): Parcelable
+)
+    //: Parcelable
 
 /** MODEL — La llista COMPLETA d'usuaris. Només la modifica el ViewModel. */
 object RepositoriUsuaris {
