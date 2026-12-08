@@ -11,19 +11,21 @@ class QuestionariHolder(vista: View) : RecyclerView.ViewHolder(vista) {
     private val txtDetall: TextView = vista.findViewById(R.id.txtDetall)
     private val btnEsborrar: ImageButton = vista.findViewById(R.id.btnEsborrar)
 
-    fun pinta(questionari: Questionari, alEditar: (Int) -> Unit, alEsborrar: (Int) -> Unit) {
+    fun pinta(
+        questionari: Questionari,
+        alEditar: (Questionari) -> Unit,
+        alEsborrar: (Questionari) -> Unit
+    ) {
         txtTitol.text = questionari.titol
         txtDetall.text =
-            itemView.context.getString(R.string.detall_questionari, questionari.preguntes)
+            itemView.context.getString(
+                R.string.detall_questionari,
+                questionari.preguntes,
+                questionari.ambit.nom
+            )
 
         // Toc a la fila = editar el qüestionari.
-        itemView.setOnClickListener {
-            val pos = bindingAdapterPosition
-            if (pos != RecyclerView.NO_POSITION) alEditar(pos)
-        }
-        btnEsborrar.setOnClickListener {
-            val pos = bindingAdapterPosition
-            if (pos != RecyclerView.NO_POSITION) alEsborrar(pos)
-        }
+        itemView.setOnClickListener { alEditar(questionari) }
+        btnEsborrar.setOnClickListener { alEsborrar(questionari) }
     }
 }

@@ -17,6 +17,7 @@
         app:title="@string/titol_crear_questionari" />
 
     <ScrollView
+        android:id="@+id/scrollQuestionari"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -27,82 +28,83 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <TextView
-                style="@style/TextEtiqueta"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
-                android:text="@string/pregunta1" />
-
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilTitolQuestionari"
                 style="@style/CampText"
-                android:hint="@string/hint_resposta">
+                android:hint="@string/hint_titol_questionari">
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etTitolQuestionari"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
-                    android:inputType="text" />
+                    android:inputType="textCapSentences" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
                 style="@style/TextEtiqueta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/pregunta2" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/CampText"
-                android:hint="@string/hint_resposta">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:importantForAutofill="no"
-                    android:inputType="text" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <TextView
-                style="@style/TextEtiqueta"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/pregunta3" />
+                android:layout_marginTop="16dp"
+                android:text="@string/hint_ambit" />
 
             <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipsAmbitQuestionari"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="8dp"
+                app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipInformatica"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="true"
                     android:text="@string/informatica" />
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipSanitat"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/sanitat" />
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEducacio"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/educacio" />
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipArt"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/art" />
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEnginyeria"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/enginyeria" />
             </com.google.android.material.chip.ChipGroup>
 
+            <TextView
+                android:id="@+id/txtErrorAmbitQuestionari"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/error_ambit"
+                android:textColor="@color/error"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/contenidorPreguntes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
             <Button
                 android:id="@+id/btnAfegirPregunta"
                 style="@style/BotoSecundari"
-                android:layout_marginTop="24dp"
                 android:text="@string/afegir_pregunta"
                 app:icon="@drawable/ic_afegir" />
 

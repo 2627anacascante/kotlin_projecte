@@ -72,7 +72,7 @@
     <string name="desc_esborrar_questionari">Esborrar qüestionari</string>
     <string name="titol_crear_questionari">Crear qüestionari</string>
     <string name="titol_editar_questionari">Editar qüestionari</string>
-    <string name="detall_questionari">%1$d preguntes</string>
+    <string name="detall_questionari">%1$d preguntes · %2$s</string>
     <string name="dialeg_titol_questionari">Esborrar el qüestionari?</string>
     <string name="pregunta1">1. Quina àrea t\'interessa?</string>
     <string name="pregunta2">2. Quins són els teus punts forts?</string>
@@ -84,6 +84,9 @@
     <string name="art">Art i disseny</string>
     <string name="enginyeria">Enginyeria</string>
     <string name="afegir_pregunta">Afegir pregunta</string>
+    <string name="tots">Tots</string>
+    <string name="hint_titol_questionari">Títol del qüestionari</string>
+    <string name="hint_pregunta_questionari">Pregunta %1$d</string>
 
     <!-- Filtre -->
     <string name="titol_filtre">Filtre</string>
@@ -124,6 +127,7 @@
     <string name="toast_afegit">Afegit: %1$s</string>
     <string name="toast_modificat">Modificat: %1$s</string>
     <string name="toast_eliminat">Eliminat: %1$s</string>
+    <string name="toast_questionari_afegit">Qüestionari afegit: %1$s</string>
 
     <!-- Errors de validació (ACT07.1) -->
     <string name="error_obligatori">Aquest camp és obligatori</string>
