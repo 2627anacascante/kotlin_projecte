@@ -62,6 +62,10 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) {
     }
 
     private fun setupListeners() {
+        view?.findViewById<Button>(R.id.btnCrearQuestionari)?.setOnClickListener {
+            navegarA(CrearQuestionariFragment())
+        }
+
         btnGuardar.setOnClickListener {
             viewModel.guardar(
                 nom = tilNom.textEscrit().trim(),
