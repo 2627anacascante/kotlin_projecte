@@ -45,7 +45,7 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) {
     }
 
     private fun editarQuestionari(questionari: Questionari) {
-        navegarA(EditarQuestionariFragment())
+        navegarA(EditarQuestionariFragment.editar(questionari))
     }
 
     private fun esborrarQuestionari(questionari: Questionari) {

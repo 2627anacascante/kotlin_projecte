@@ -26,4 +26,10 @@ object RepositoriQuestionaris {
             Questionari(titol, preguntes.size, ambit, preguntes.toList())
         )
     }
+
+    fun editar(index: Int, titol: String, ambit: Ambit, preguntes: List<String>): Boolean {
+        if (index !in questionaris.indices) return false
+        questionaris[index] = Questionari(titol, preguntes.size, ambit, preguntes.toList())
+        return true
+    }
 }
