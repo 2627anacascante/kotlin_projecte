@@ -1,5 +1,7 @@
 Video Aplicació, de la part 05 a la part 06-> link: https://drive.google.com/file/d/1y3pUUMdqpspY5izHf9X5cKEDOb_4YryB/view?usp=sharing
 
+Video Aplicació, part 7.1 i 7.2-> https://drive.google.com/file/d/1V6-fk18c_6NDSIs7MW7b3PsQxjREGuPE/view?usp=sharing
+
 # Documentació ACT07.1 i ACT07.2
 
 En aquest document explico què he fet a les activitats 7.1 (ViewModel i observabilitat) i 7.2 (Filtre i Llista) de l'OrientaApp, i els conceptes que he après per fer-les. Ho he escrit amb paraules senzilles perquè ho pugui entendre qualsevol persona que comenci amb Kotlin.
