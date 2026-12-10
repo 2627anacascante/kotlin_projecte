@@ -58,7 +58,14 @@ class RegistreViewModel : ViewModel() {
 
         if (totCorrecte) {
             RepositoriComptes.afegeix(
-                Compte(usuari, contrasenya, nom, cognoms, telefon, email)
+                Compte(
+                    usuari = usuari,
+                    contrasenya = contrasenya,
+                    nom = nom,
+                    cognoms = cognoms,
+                    telefon = telefon,
+                    email = email
+                )
             )
             _registreCorrecte.value = true
         }

@@ -2,6 +2,7 @@ package com.example.myapplication
 
 /** Model de dades d'un qüestionari i les preguntes creades per l'usuari. */
 data class Questionari(
+    val id: Int,
     val titol: String,
     val preguntes: Int,
     val ambit: Ambit,
@@ -16,20 +17,26 @@ object RepositoriQuestionaris {
     var ambitFiltrat: Ambit? = null
 
     val questionaris = mutableListOf(
-        Questionari("Qüestionari ESO", 8, Ambit.EDUCACIO),
-        Questionari("Qüestionari Batxillerat", 10, Ambit.SANITAT),
-        Questionari("Qüestionari FP", 6, Ambit.ENGINYERIA)
+        Questionari(1, "Qüestionari ESO", 8, Ambit.EDUCACIO),
+        Questionari(2, "Qüestionari Batxillerat", 10, Ambit.SANITAT),
+        Questionari(3, "Qüestionari FP", 6, Ambit.ENGINYERIA)
     )
 
     fun afegir(titol: String, ambit: Ambit, preguntes: List<String>) {
         questionaris.add(
-            Questionari(titol, preguntes.size, ambit, preguntes.toList())
+            Questionari(
+                (questionaris.maxOfOrNull { it.id } ?: 0) + 1,
+                titol,
+                preguntes.size,
+                ambit,
+                preguntes.toList()
+            )
         )
     }
 
     fun editar(index: Int, titol: String, ambit: Ambit, preguntes: List<String>): Boolean {
         if (index !in questionaris.indices) return false
-        questionaris[index] = Questionari(titol, preguntes.size, ambit, preguntes.toList())
+        questionaris[index] = Questionari(questionaris[index].id, titol, preguntes.size, ambit, preguntes.toList())
         return true
     }
 }

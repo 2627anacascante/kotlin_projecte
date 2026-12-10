@@ -2,6 +2,7 @@ package com.example.myapplication
 
 /** MODEL — Dades d'un compte d'usuari. */
 data class Compte(
+    val id: Int = 0,
     val usuari: String,
     val contrasenya: String,
     val nom: String,
@@ -18,8 +19,9 @@ data class Compte(
 object RepositoriComptes {
 
     private val comptes = mutableListOf(
-        Compte("admin", "admin1234", "Admin", "OrientaApp", "600000000", "admin@orientaapp.cat")
+        Compte(1, "admin", "admin1234", "Admin", "OrientaApp", "600000000", "admin@orientaapp.cat")
     )
+    private var nextId = (comptes.maxOfOrNull { it.id } ?: 0) + 1
 
     fun existeix(usuari: String): Boolean =
         comptes.any { it.usuari == usuari }
@@ -28,6 +30,6 @@ object RepositoriComptes {
         comptes.any { it.usuari == usuari && it.contrasenya == contrasenya }
 
     fun afegeix(compte: Compte) {
-        comptes.add(compte)
+        comptes.add(compte.copy(id = nextId++))
     }
 }
