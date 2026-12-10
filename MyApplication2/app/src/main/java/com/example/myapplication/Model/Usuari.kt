@@ -1,21 +1,20 @@
 package com.example.myapplication
 
-//import android.os.Parcelable
-//import com.google.gson.annotations.SerializedName
-//import kotlinx.parcelize.Parcelize
+import android.os.Parcelable
+import com.google.gson.annotations.SerializedName
+import kotlinx.parcelize.Parcelize
 
 
-
-//@Parcelize
-//@SerializedName("ambit")
+@Parcelize
 data class Usuari(
     val id: Int,
     val nom: String,
     val estudis: String,
+    @field:SerializedName("ambit")
     val ambit: Ambit,
     val edat: Int
 )
-    //: Parcelable
+    : Parcelable
 
 /** MODEL — La llista COMPLETA d'usuaris. Només la modifica el ViewModel. */
 object RepositoriUsuaris {
