@@ -42,5 +42,28 @@
       "ambit": "INFORMATICA",
       "edat": 18
     }
+  ],
+  "questionaris": [
+    {
+      "id": 1,
+      "titol": "Qüestionari ESO",
+      "preguntes": 8,
+      "ambit": "EDUCACIO",
+      "contingutPreguntes": []
+    },
+    {
+      "id": 2,
+      "titol": "Qüestionari Batxillerat",
+      "preguntes": 10,
+      "ambit": "SANITAT",
+      "contingutPreguntes": []
+    },
+    {
+      "id": 3,
+      "titol": "Qüestionari FP",
+      "preguntes": 6,
+      "ambit": "ENGINYERIA",
+      "contingutPreguntes": []
+    }
   ]
 }

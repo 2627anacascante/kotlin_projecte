@@ -1,14 +1,20 @@
-package com.example.myapplication.view
+package com.example.myapplication
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.myapplication.LoginFragment
-import com.example.myapplication.R
+import androidx.recyclerview.widget.RecyclerView
+import com.example.myapplication.viewmodel.RetroFitViewModel
 
 class MainActivity : AppCompatActivity() {
+
+    private val viewModel: RetroFitViewModel by viewModels()
+    private lateinit var adapter: UsuarisAdapter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -24,12 +30,18 @@ class MainActivity : AppCompatActivity() {
                 .add(R.id.fragmentContainerView, LoginFragment())
                 .commit()
         }
+
+        val rV = findViewById<RecyclerView>(R.id.rView)
+        adapter = UsuarisAdapter(emptyList())
+        rV.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        rV.adapter = adapter
+
+        viewModel.usuaris.observe(this) { usuaris ->
+            adapter.updateList(usuaris)
+        }
+        viewModel.error.observe(this) {msg->
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+        }
+        viewModel.carregarUsuaris()
     }
 }
-
-
-
-
-
-
-

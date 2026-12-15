@@ -1,6 +1,5 @@
 package com.example.myapplication.jsonserverdb
 
-import androidx.compose.ui.graphics.vector.Path
 import com.example.myapplication.Questionari
 import com.example.myapplication.Usuari
 import retrofit2.Response
@@ -13,28 +12,34 @@ import retrofit2.http.PUT
 
 interface UService {
 
-    @GET("/usuaris/{idusuari}")
-    suspend fun llistaUsuaris(@Path("idusuari") idusuari: Int): Response<List<Usuari>>
+    @GET("usuaris")
+    suspend fun llistaUsuaris(): Response<List<Usuari>>
 
-    @DELETE("/usuaris/{idusuari}")
+    @GET("usuaris/{idusuari}")
+    suspend fun getUsuari(@Path("idusuari") idusuari: Int): Response<Usuari>
+
+    @DELETE("usuaris/{idusuari}")
     suspend fun deleteUsuari(@Path("idusuari") idusuari: Int): Response<Unit>
 
-    @PUT("/usuaris/{idusuari}")
+    @PUT("usuaris/{idusuari}")
     suspend fun updateUsuari(@Path("idusuari") idusuari: Int, @Body usuari: Usuari): Response<Usuari>
 
-    @POST("/usuaris")
+    @POST("usuaris")
     suspend fun afegirUsuari(@Body usuari: Usuari): Response<Usuari>
 
-    @GET("/questionaris/{idquestionari}")
-    suspend fun llistaQuestionaris(@Path("idquestionari") idquestionari: Int): Response<List<Questionari>>
+    @GET("questionaris")
+    suspend fun llistaQuestionaris(): Response<List<Questionari>>
 
-    @PUT("/questionaris/{idquestionari}")
+    @GET("questionaris/{idquestionari}")
+    suspend fun getQuestionari(@Path("idquestionari") idquestionari: Int): Response<Questionari>
+
+    @PUT("questionaris/{idquestionari}")
     suspend fun updateQuestionari(@Path("idquestionari") idquestionari: Int, @Body questionari: Questionari):
             Response<Questionari>
 
-    @DELETE("/questionaris/{idquestionari}")
+    @DELETE("questionaris/{idquestionari}")
     suspend fun deleteQuestionari(@Path("idquestionari") idquestionari: Int): Response<Unit>
 
-    @POST("/questionaris")
+    @POST("questionaris")
     suspend fun afegirQuestionari(@Body questionari: Questionari): Response<Questionari>
 }
