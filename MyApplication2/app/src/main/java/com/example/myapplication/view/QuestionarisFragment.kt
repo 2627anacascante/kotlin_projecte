@@ -61,8 +61,9 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
             .setMessage(R.string.dialeg_missatge) // Explica en el mensaje que la operación no se puede deshacer.
             .setNegativeButton(R.string.cancellar, null) // Añade la opción de cancelar sin ejecutar ninguna operación.
             .setPositiveButton(R.string.esborrar) { _, _ -> // Registra lo que sucede al confirmar el borrado.
-                viewModel.eliminar(questionari) // Solicita al ViewModel eliminar el cuestionario y actualizar la lista.
-                avisa(R.string.toast_eliminat, questionari.titol) // Muestra y registra un mensaje que identifica el cuestionario borrado.
+                viewModel.eliminar(questionari) { eliminat -> // Solicita el borrado remoto y recibe su resultado.
+                    if (isAdded && eliminat) avisa(R.string.toast_eliminat, questionari.titol) // Avisa solo si el servidor confirmó el borrado.
+                } // Finaliza la respuesta al borrado.
             } // Finaliza la acción de confirmación.
             .show() // Presenta el diálogo en pantalla.
     } // Finaliza el flujo de confirmación para borrar.

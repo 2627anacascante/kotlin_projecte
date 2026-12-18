@@ -34,6 +34,8 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
     // Estado de la lista de usuarios que se muestra en pantalla.
     private val _usuaris = MutableLiveData<List<Usuari>>() // Conserva internamente la lista filtrada y permite actualizarla.
     val usuaris: LiveData<List<Usuari>> = _usuaris // Expone la lista filtrada como dato observable de solo lectura.
+    private var totsUsuaris = emptyList<Usuari>() // Mantiene la colección remota completa para filtrar y aplicar cambios.
+    private var filtreActual = FiltreUsuaris() // Conserva los criterios usados al actualizar la lista visible.
 
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
@@ -57,19 +59,25 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
     } // Finaliza la inicialización de la lista.
 
     fun carregarUsuaris() { // Solicita al servidor la lista de usuarios.
-        carregarLlista(_usuaris, _error) { Api.API().llistaUsuaris() } // Delega la petición y la publicación del resultado en el helper.
+        carregarLlista( // Delega la petición y trata la respuesta remota.
+            _error, // Publica cualquier error que se produzca al cargar.
+            { Api.API().llistaUsuaris() } // Define la llamada Retrofit que obtiene usuarios.
+        ) { usuaris -> // Recibe la lista descargada correctamente.
+            totsUsuaris = usuaris // Guarda la lista completa recibida del servidor.
+            actualitzaLlista(filtreActual) // Actualiza la lista visible respetando el filtro seleccionado.
+        } // Finaliza el tratamiento de la lista recibida.
     } // Finaliza la solicitud de usuarios.
 
     private fun <T> carregarLlista( // Comparte la lógica de carga HTTP para listas dentro del ViewModel de usuarios.
-        destinacio: MutableLiveData<List<T>>, // Recibe el LiveData en el que se publicará la lista descargada.
         error: MutableLiveData<String?>, // Recibe el LiveData que publicará un eventual error de descarga.
-        peticio: suspend () -> Response<List<T>> // Recibe la petición Retrofit suspendible que devuelve una lista.
+        peticio: suspend () -> Response<List<T>>, // Recibe la petición Retrofit suspendible que devuelve una lista.
+        alRebre: (List<T>) -> Unit // Recibe la función que procesa la lista tras una respuesta correcta.
     ) { // Inicia la operación asíncrona ligada al ciclo de vida del ViewModel.
         viewModelScope.launch { // Cancela la petición automáticamente cuando se destruye el ViewModel.
             try { // Agrupa la petición y el tratamiento de la respuesta.
                 val resposta = withContext(Dispatchers.IO) { peticio() } // Ejecuta la petición en el dispatcher de entrada/salida.
                 if (resposta.isSuccessful) { // Comprueba si el código HTTP indica una respuesta correcta.
-                    destinacio.value = resposta.body().orEmpty() // Publica los usuarios recibidos o una lista vacía si no hay cuerpo.
+                    alRebre(resposta.body().orEmpty()) // Entrega los usuarios al ViewModel para actualizar su estado.
                     error.value = null // Limpia el error anterior tras una carga correcta.
                 } else { // Gestiona una respuesta HTTP no satisfactoria.
                     error.value = "Error del servidor: ${resposta.code()}" // Publica el código HTTP recibido.
@@ -86,22 +94,51 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
         } // Finaliza la coroutine de carga.
     } // Finaliza el helper de carga HTTP.
 
+    private fun executarCanvi( // Ejecuta una operación de creación, modificación o eliminación en el servidor.
+        peticio: suspend () -> Response<*>, // Recibe la llamada Retrofit para la operación solicitada.
+        alExit: (Response<*>) -> Unit // Recibe la acción para actualizar el estado tras una respuesta correcta.
+    ) { // Inicia el trabajo ligado al ciclo de vida del ViewModel.
+        viewModelScope.launch { // Cancela la petición si se destruye el ViewModel.
+            try { // Agrupa la petición y el procesamiento de su respuesta.
+                val resposta = withContext(Dispatchers.IO) { peticio() } // Ejecuta la petición en el dispatcher de entrada/salida.
+                if (resposta.isSuccessful) { // Comprueba si la operación terminó correctamente en el servidor.
+                    alExit(resposta) // Actualiza el estado local con el resultado confirmado.
+                    _error.value = null // Limpia cualquier error anterior.
+                } else { // Gestiona una respuesta HTTP no satisfactoria.
+                    _error.value = "Error del servidor: ${resposta.code()}" // Publica el código HTTP del error.
+                } // Finaliza la comprobación HTTP.
+            } catch (exception: CancellationException) { // Detecta la cancelación normal de la coroutine.
+                throw exception // Propaga la cancelación para no mostrarla como error.
+            } catch (exception: HttpException) { // Captura respuestas HTTP fallidas lanzadas como excepción.
+                _error.value = "Error del servidor: ${exception.code()}" // Publica el código HTTP de la excepción.
+            } catch (exception: IOException) { // Captura errores de red o lectura.
+                _error.value = "No s'ha pogut connectar: ${exception.message}" // Publica el detalle disponible del error de conexión.
+            } catch (exception: JsonParseException) { // Captura errores al convertir la respuesta JSON.
+                _error.value = "No s'ha pogut interpretar la resposta: ${exception.message}" // Informa del error de formato recibido.
+            } // Finaliza el tratamiento de errores.
+        } // Finaliza la coroutine de la operación.
+    } // Finaliza la ejecución de cambios remotos.
+
     /** Calcula la lista visible siempre a partir de la lista completa del repositorio. */
     fun actualitzaLlista(filtre: FiltreUsuaris) { // Recibe los criterios que deben aplicarse a la lista.
-        val tots = RepositoriUsuaris.tots() // Obtiene todos los usuarios sin filtrar desde el repositorio.
-        _total.value = tots.size // Publica cuántos usuarios existen en total.
-        _usuaris.value = tots.filter { filtre.compleix(it) } // Filtra la lista y publica solo los usuarios que cumplen los criterios.
+        filtreActual = filtre // Conserva el filtro para reaplicarlo cuando lleguen datos remotos.
+        _total.value = totsUsuaris.size // Publica cuántos usuarios existen en total.
+        _usuaris.value = totsUsuaris.filter { filtre.compleix(it) } // Filtra la lista remota completa para la interfaz.
     } // Finaliza el recálculo de la lista visible.
 
     fun eliminar(usuari: Usuari, filtre: FiltreUsuaris) { // Elimina un usuario y actualiza la lista según el filtro activo.
-        RepositoriUsuaris.eliminar(usuari.id) // Pide al repositorio borrar el usuario identificado por su ID.
-        actualitzaLlista(filtre) // Recalcula la lista visible y el total después del borrado.
-        _accioEvent.value = AccioUsuari.ELIMINAT // Publica el evento para que la interfaz muestre la confirmación correspondiente.
+        executarCanvi( // Ejecuta el borrado en el servidor antes de cambiar la lista.
+            { Api.API().deleteUsuari(usuari.id) } // Envía el ID del usuario al endpoint DELETE.
+        ) { // Actualiza el estado solo si el servidor confirmó el borrado.
+            totsUsuaris = totsUsuaris.filterNot { it.id == usuari.id } // Quita el usuario de la colección completa.
+            actualitzaLlista(filtre) // Recalcula la lista visible y el total.
+            _accioEvent.value = AccioUsuari.ELIMINAT // Publica el evento de eliminación.
+        } // Finaliza la actualización posterior al borrado.
     } // Finaliza la operación de eliminación.
 
     /** Recibe null para preparar un usuario nuevo o un ID para cargar el usuario que se editará. */
     fun preparaFormulari(id: Int?) { // Prepara el estado del ViewModel para crear o editar un usuario.
-        _usuariEnEdicio.value = id?.let { RepositoriUsuaris.getUsuariById(it) } // Busca el usuario si existe un ID; si no, establece null.
+        _usuariEnEdicio.value = id?.let { userId -> totsUsuaris.firstOrNull { it.id == userId } } // Busca el usuario remoto que se editará.
         _estatFormulari.value = EstatFormulari.Idle // Restablece el formulario al estado inicial.
     } // Finaliza la preparación del formulario.
 
@@ -127,18 +164,19 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
             return // Detiene el guardado hasta que se corrijan los datos.
         } // Finaliza la comprobación de validez.
 
-        val original = _usuariEnEdicio.value // Comprueba si el formulario está editando a alguien o creando un usuario nuevo.
-        if (original == null) { // Entra aquí cuando no había un usuario cargado para edición.
-            RepositoriUsuaris.afegir(Usuari(RepositoriUsuaris.getNextId(), nom, estudis, ambit, edat)) // Crea un ID y añade el usuario validado al repositorio.
-            _accioEvent.value = AccioUsuari.AFEGIT // Publica el evento de alta para que la lista muestre su aviso.
-        } else { // Entra aquí cuando se está modificando un usuario existente.
-            RepositoriUsuaris.modificar( // Pide al repositorio reemplazar los datos del usuario existente.
-                original.copy(nom = nom, estudis = estudis, ambit = ambit, edat = edat) // Crea una copia con los campos actualizados y conserva los demás.
-            ) // Finaliza la llamada de modificación.
-            _accioEvent.value = AccioUsuari.MODIFICAT // Publica el evento de modificación para mostrar su aviso.
-        } // Finaliza la selección entre crear o modificar.
-        actualitzaLlista(filtre) // Recalcula la lista y el total conservando el filtro activo.
-        _estatFormulari.value = EstatFormulari.Desat // Publica que se guardó correctamente para que la vista pueda volver a la lista.
+        val original = _usuariEnEdicio.value // Comprueba si el formulario está editando o creando un usuario.
+        val usuari = original?.copy(nom = nom, estudis = estudis, ambit = ambit, edat = edat) // Crea el usuario editado conservando el ID.
+            ?: Usuari((totsUsuaris.maxOfOrNull { it.id } ?: 0) + 1, nom, estudis, ambit, edat) // Crea un usuario nuevo con el siguiente ID disponible.
+        executarCanvi( // Envía los datos validados al servidor.
+            { if (original == null) Api.API().afegirUsuari(usuari) else Api.API().updateUsuari(usuari.id, usuari) } // Selecciona POST para alta o PUT para modificación.
+        ) { resposta -> // Actualiza los datos y el formulario cuando el servidor confirma la operación.
+            val usuariDesat = (resposta.body() as? Usuari) ?: usuari // Usa el elemento devuelto o el enviado si la respuesta no incluye cuerpo.
+            totsUsuaris = if (original == null) totsUsuaris + usuariDesat // Añade el usuario nuevo a la lista completa.
+            else totsUsuaris.map { if (it.id == usuariDesat.id) usuariDesat else it } // Sustituye el usuario modificado por su versión actualizada.
+            actualitzaLlista(filtre) // Recalcula la lista y el total conservando el filtro activo.
+            _accioEvent.value = if (original == null) AccioUsuari.AFEGIT else AccioUsuari.MODIFICAT // Publica el evento correspondiente.
+            _estatFormulari.value = EstatFormulari.Desat // Indica que el guardado remoto terminó correctamente.
+        } // Finaliza el procesamiento del guardado confirmado.
     } // Finaliza la validación y el guardado del usuario.
 
     // LiveData vuelve a entregar su último valor a nuevos observadores; por eso se consumen y restablecen los eventos.

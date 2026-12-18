@@ -116,26 +116,28 @@ class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questi
             return // Impide guardar mientras existan datos obligatorios incorrectos.
         } // Finaliza la validación y el retorno temprano si hay errores.
 
-        val desat = questionariId?.let { viewModel.editar(it, titol, ambit, preguntes) } ?: run { // Actualiza el cuestionario con ID o inicia la rama de creación.
-            viewModel.afegir(titol, ambit, preguntes) // Añade un cuestionario nuevo al repositorio mediante el ViewModel.
-            true // Indica que la operación de creación se ha completado.
-        } // Guarda si se editó o creó y conserva el resultado de la operación.
-        if (!desat) { // Comprueba si el ViewModel no pudo actualizar el cuestionario solicitado.
-            Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT) // Prepara un aviso de que el cuestionario ya no existe.
-                .show() // Muestra el mensaje a la persona usuaria.
-            return // Mantiene el formulario abierto porque no se pudo guardar la edición.
-        } // Termina la comprobación de fallo de guardado.
-
-        Toast.makeText( // Prepara el mensaje de confirmación de guardado.
-            requireContext(), // Usa el contexto de la pantalla actual para crear el Toast.
-            getString( // Obtiene el texto localizado apropiado para la operación realizada.
-                if (questionariId == null) R.string.toast_questionari_afegit // Muestra el mensaje de creación si no había ID.
-                else R.string.toast_modificat, // Muestra el mensaje de modificación si se estaba editando.
-                titol // Inserta el título en el mensaje localizado.
-            ), // Termina la obtención del mensaje localizado.
-            Toast.LENGTH_SHORT // Configura el aviso para que dure poco tiempo.
-        ).show() // Muestra el mensaje de confirmación.
-        tornarEnrere() // Vuelve a la pantalla anterior tras guardar correctamente.
+        val alAcabar: (Boolean) -> Unit = { desat -> // Define cómo responder al resultado asíncrono del servidor.
+            if (isAdded) { // Evita actualizar una pantalla que ya se ha separado de la actividad.
+                if (!desat) { // Comprueba si el servidor rechazó la operación o se produjo un error.
+                    Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT).show() // Informa del fallo sin cerrar el formulario.
+                } else { // Continúa cuando la API confirmó el alta o la modificación.
+                    Toast.makeText( // Prepara el mensaje de confirmación de guardado.
+                        requireContext(), // Usa el contexto de la pantalla actual para crear el Toast.
+                        getString( // Obtiene el texto localizado apropiado para la operación realizada.
+                            if (questionariId == null) R.string.toast_questionari_afegit else R.string.toast_modificat, // Elige el mensaje según el modo del formulario.
+                            titol // Inserta el título en el mensaje localizado.
+                        ), // Termina la obtención del mensaje localizado.
+                        Toast.LENGTH_SHORT // Configura el aviso para que dure poco tiempo.
+                    ).show() // Muestra el mensaje de confirmación.
+                    tornarEnrere() // Vuelve a la pantalla anterior tras guardar correctamente.
+                } // Finaliza el tratamiento del resultado.
+            } // Finaliza el tratamiento del resultado.
+        } // Finaliza la función de respuesta.
+        if (questionariId == null) { // Distingue entre la creación y la edición.
+            viewModel.afegir(titol, ambit, preguntes, alAcabar) // Envía el nuevo cuestionario a la API.
+        } else { // En modo edición, conserva el ID original.
+            viewModel.editar(questionariId!!, titol, ambit, preguntes, alAcabar) // Envía los cambios a la API.
+        } // Finaliza la selección de la operación.
     } // Finaliza la validación y el guardado del cuestionario.
 
     private fun restaurarState(state: Bundle) { // Recupera los valores del formulario guardados ante una recreación.

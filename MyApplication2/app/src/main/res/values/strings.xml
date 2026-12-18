@@ -59,6 +59,7 @@
 
     <!-- Usuaris -->
     <string name="titol_usuaris">Usuaris</string>
+    <string name="afegir_usuari">Afegir usuari</string>
     <string name="titol_usuari">Usuari</string>
     <string name="desc_esborrar_usuari">Esborrar usuari</string>
     <string name="accessibility_usuari_item">%1$s. %2$s</string>
@@ -72,6 +73,7 @@
 
     <!-- Qüestionaris -->
     <string name="titol_questionaris">Qüestionaris</string>
+    <string name="afegir_questionari">Afegir qüestionari</string>
     <string name="desc_esborrar_questionari">Esborrar qüestionari</string>
     <string name="desc_esborrar_questionari_nom">Esborrar el qüestionari %1$s</string>
     <string name="accessibility_questionari_item">%1$s. %2$s</string>
