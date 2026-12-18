@@ -14,7 +14,12 @@
             android:layout_height="match_parent" />
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rView"
+        android:id="@+id/rUView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rQView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
     </FrameLayout>

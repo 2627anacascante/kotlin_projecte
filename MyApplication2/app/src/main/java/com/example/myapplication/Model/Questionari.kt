@@ -1,21 +1,23 @@
 package com.example.myapplication
 
+import android.os.Parcelable
+import com.google.gson.annotations.SerializedName
+import kotlinx.parcelize.Parcelize
 /** Model de dades d'un qüestionari i les preguntes creades per l'usuari. */
+@Parcelize
 data class Questionari(
     val id: Int,
     val titol: String,
     val preguntes: Int,
     val ambit: Ambit,
     val contingutPreguntes: List<String> = emptyList()
-)
+): Parcelable
 
 /**
  * Dades de prova en memòria, igual que RepositoriUsuaris: viuen aquí perquè
  * cada cop que naveguem es crea un QuestionarisFragment nou.
  */
 object RepositoriQuestionaris {
-    var ambitFiltrat: Ambit? = null
-
     val questionaris = mutableListOf(
         Questionari(1, "Qüestionari ESO", 8, Ambit.EDUCACIO),
         Questionari(2, "Qüestionari Batxillerat", 10, Ambit.SANITAT),

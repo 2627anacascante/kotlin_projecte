@@ -20,6 +20,7 @@
 
     <!-- Logo -->
     <string name="desc_logo">Logotip d\'OrientaApp</string>
+    <string name="continuar_inici_sessio">Continuar a l\'inici de sessió</string>
     <string name="eslogan">Orientació educativa</string>
     <string name="carregant">Carregant…</string>
 
@@ -60,6 +61,8 @@
     <string name="titol_usuaris">Usuaris</string>
     <string name="titol_usuari">Usuari</string>
     <string name="desc_esborrar_usuari">Esborrar usuari</string>
+    <string name="accessibility_usuari_item">%1$s. %2$s</string>
+    <string name="accio_esborrar_usuari">Esborrar %1$s</string>
     <string name="hint_edat">Edat</string>
     <string name="hint_ambit">Àmbit</string>
     <string name="hint_interessos">Interessos</string>
@@ -70,8 +73,19 @@
     <!-- Qüestionaris -->
     <string name="titol_questionaris">Qüestionaris</string>
     <string name="desc_esborrar_questionari">Esborrar qüestionari</string>
+    <string name="desc_esborrar_questionari_nom">Esborrar el qüestionari %1$s</string>
+    <string name="accessibility_questionari_item">%1$s. %2$s</string>
+    <string name="accio_veure_questionari">Veure detalls de %1$s</string>
+    <string name="accio_esborrar_questionari">Esborrar el qüestionari %1$s</string>
     <string name="titol_crear_questionari">Crear qüestionari</string>
     <string name="titol_editar_questionari">Editar qüestionari</string>
+    <string name="titol_detall_questionari">Detall del qüestionari</string>
+    <string name="accio_editar_questionari_boto">Editar qüestionari</string>
+    <string name="actualitzar">Actualitzar</string>
+    <string name="preguntes_questionari">Preguntes</string>
+    <string name="pregunta_detall">%1$d. %2$s</string>
+    <string name="questionari_sense_preguntes">Aquest qüestionari no té preguntes detallades.</string>
+    <string name="questionari_no_disponible">Aquest qüestionari ja no està disponible.</string>
     <string name="detall_questionari">%1$d preguntes · %2$s</string>
     <string name="dialeg_titol_questionari">Esborrar el qüestionari?</string>
     <string name="pregunta1">1. Quina àrea t\'interessa?</string>
@@ -85,6 +99,7 @@
     <string name="enginyeria">Enginyeria</string>
     <string name="afegir_pregunta">Afegir pregunta</string>
     <string name="tots">Tots</string>
+    <string name="filtrar_questionaris_per_ambit">Filtrar qüestionaris per àmbit</string>
     <string name="hint_titol_questionari">Títol del qüestionari</string>
     <string name="hint_pregunta_questionari">Pregunta %1$d</string>
 
@@ -143,7 +158,7 @@
     <!-- ACT07.2 -->
     <string name="titol_nou_usuari">Nou usuari</string>
     <string name="titol_editar_usuari">Editar usuari</string>
-    <string name="accio_editar">editar</string>
+    <string name="accio_editar">Editar usuari</string>
     <string name="desc_esborrar_nom">Esborrar %1$s</string>
     <string name="error_edat">Edat entre 12 i 99</string>
     <string name="error_ambit">Tria un àmbit</string>

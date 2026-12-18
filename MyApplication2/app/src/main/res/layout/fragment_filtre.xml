@@ -61,9 +61,11 @@
             android:valueTo="99" />
 
         <TextView
+            android:id="@+id/txtAmbitFiltre"
             style="@style/TextEtiqueta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/chipsAmbit"
             android:text="@string/hint_ambit" />
 
         <!-- L'àmbit és un conjunt fix d'opcions: millor Chips de selecció que text lliure -->

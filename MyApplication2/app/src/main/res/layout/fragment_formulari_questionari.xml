@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".CrearQuestionariFragment">
+    tools:context=".FormulariQuestionariFragment">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/barra"
@@ -41,10 +41,12 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
+                android:id="@+id/txtAmbitQuestionari"
                 style="@style/TextEtiqueta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:labelFor="@id/chipsAmbitQuestionari"
                 android:text="@string/hint_ambit" />
 
             <com.google.android.material.chip.ChipGroup

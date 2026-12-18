@@ -24,6 +24,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:paddingHorizontal="16dp"
+        android:contentDescription="@string/filtrar_questionaris_per_ambit"
         app:singleSelection="true"
         app:selectionRequired="true"
         app:layout_constraintTop_toBottomOf="@id/barra"
