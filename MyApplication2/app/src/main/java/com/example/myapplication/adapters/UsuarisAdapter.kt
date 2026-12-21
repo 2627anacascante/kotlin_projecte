@@ -1,9 +1,11 @@
-package com.example.myapplication // Sitúa el adaptador y el modelo Usuari en el paquete principal.
+package com.example.myapplication.adapters
 
-import android.annotation.SuppressLint // Permite indicar que una advertencia concreta está controlada intencionadamente.
-import android.view.LayoutInflater // Permite convertir el XML de una fila en una vista.
-import android.view.ViewGroup // Representa el contenedor padre de las filas de RecyclerView.
-import androidx.recyclerview.widget.RecyclerView // Proporciona la clase base para enlazar datos con una lista reciclable.
+import android.annotation.SuppressLint
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.example.myapplication.R
+import com.example.myapplication.Usuari
 
 class UsuarisAdapter( // Declara el adaptador que conecta la lista de usuarios con sus filas visuales.
     private var usuaris: List<Usuari>, // Guarda la lista actual de usuarios que debe mostrar RecyclerView.

@@ -8,6 +8,7 @@ import com.google.gson.JsonParseException // Representa errores al convertir una
 import com.example.myapplication.Ambit // Importa el tipo que representa el ámbito de un cuestionario.
 import com.example.myapplication.Questionari // Importa el modelo de datos de cada cuestionario.
 import com.example.myapplication.jsonserverdb.Api // Proporciona el servicio Retrofit de la API.
+import com.example.myapplication.model.EstatCarrega
 import kotlinx.coroutines.CancellationException // Permite propagar la cancelación normal de la coroutine.
 import kotlinx.coroutines.Dispatchers // Proporciona dispatchers para elegir el contexto de ejecución.
 import kotlinx.coroutines.launch // Inicia una coroutine ligada al ciclo de vida del ViewModel.
@@ -17,8 +18,6 @@ import retrofit2.Response // Representa la respuesta HTTP devuelta por Retrofit.
 import java.io.IOException // Representa errores de red o lectura de la respuesta.
 
 class QuestionarisViewModel : ViewModel() { // Declara la clase que gestiona los datos y acciones de cuestionarios.
-
-    enum class EstatCarrega { CARREGANT, CARREGAT, ERROR }
 
     private val _ambitFiltrat = MutableLiveData<Ambit?>(null) // Guarda el ámbito elegido; null significa que no hay filtro.
     val ambitFiltrat: LiveData<Ambit?> = _ambitFiltrat // Expone el ámbito actual como dato observable de solo lectura.

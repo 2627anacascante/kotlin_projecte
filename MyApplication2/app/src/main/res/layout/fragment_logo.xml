@@ -8,7 +8,7 @@
     android:clickable="true"
     android:contentDescription="@string/continuar_inici_sessio"
     android:focusable="true"
-    tools:context=".LogoFragment"
+    tools:context=".fragments.LogoFragment"
     tools:ignore="Overdraw">
 
     <ImageView

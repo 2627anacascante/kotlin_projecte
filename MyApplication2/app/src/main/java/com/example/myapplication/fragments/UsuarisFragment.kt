@@ -1,4 +1,4 @@
-package com.example.myapplication // Sitúa esta pantalla en el paquete principal, donde están los modelos, recursos y otras vistas.
+package com.example.myapplication.fragments
 
 import android.os.Bundle // Permite recibir el estado guardado si Android recrea el fragmento.
 import android.util.Log // Permite registrar avisos de operaciones en Logcat.
@@ -6,21 +6,30 @@ import android.view.View // Representa las vistas del layout y el contenedor de 
 import android.widget.Button // Permite acceder al botón que quita el filtro activo.
 import android.widget.TextView // Permite mostrar el resumen y el mensaje de lista vacía.
 import android.widget.Toast // Permite mostrar confirmaciones breves al usuario.
+import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView // Proporciona el campo de búsqueda integrado en la barra superior.
 import androidx.core.view.isVisible // Permite cambiar fácilmente la visibilidad de una vista.
 import androidx.fragment.app.Fragment // Proporciona la clase base para implementar esta pantalla.
-import androidx.fragment.app.activityViewModels // Permite compartir ViewModels entre fragmentos de la actividad.
+import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.ItemTouchHelper // Añade gestos de deslizamiento a las filas de RecyclerView.
 import androidx.recyclerview.widget.LinearLayoutManager // Organiza verticalmente los elementos de la lista.
 import androidx.recyclerview.widget.RecyclerView // Muestra la lista desplazable de usuarios.
+import com.example.myapplication.FiltreUsuaris
+import com.example.myapplication.R
+import com.example.myapplication.Usuari
+import com.example.myapplication.adapters.UsuarisAdapter
+import com.example.myapplication.UsuarisViewModel
+import com.example.myapplication.model.AccioUsuari
+import com.example.myapplication.model.EstatCarrega
 import com.example.myapplication.viewmodel.FiltreViewModel // Gestiona y conserva los criterios de búsqueda y filtro.
 import com.google.android.material.appbar.MaterialToolbar // Representa la barra superior con búsqueda y acciones.
+import com.google.android.material.bottomnavigation.BottomNavigationView // Permite marcar y navegar entre las secciones principales.
 import com.google.android.material.dialog.MaterialAlertDialogBuilder // Construye el diálogo Material para confirmar un borrado.
 
 class UsuarisFragment : Fragment(R.layout.fragment_usuaris) { // Declara la pantalla de usuarios y asocia su layout XML.
 
-    private val viewModel: UsuarisViewModel by activityViewModels() // Obtiene el ViewModel compartido que maneja usuarios y operaciones.
-    private val filtreViewModel: FiltreViewModel by activityViewModels() // Obtiene el ViewModel compartido que conserva el filtro actual.
+    private val viewModel: UsuarisViewModel by appViewModels()
+    private val filtreViewModel: FiltreViewModel by appViewModels()
 
     private lateinit var adapter: UsuarisAdapter // Guarda el adaptador que conecta los datos con las filas visuales.
     private lateinit var llista: RecyclerView // Guarda la lista desplazable de usuarios.
@@ -37,7 +46,20 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) { // Declara la pant
         setupRecyclerView() // Configura el adaptador, el diseño vertical y el gesto de deslizamiento.
         setupListeners() // Conecta los botones, el campo de búsqueda y las acciones de la barra.
         observeViewModel() // Observa los datos y eventos que publican los ViewModels.
-        configurarBarraInferior(view, R.id.nav_usuaris) // Configura la navegación inferior y selecciona la sección de usuarios.
+
+        // Configura la navegación inferior y selecciona la sección de usuarios.
+        view.findViewById<BottomNavigationView>(R.id.navInferior).apply {
+            selectedItemId = R.id.nav_usuaris
+            setOnItemSelectedListener { item ->
+                if (item.itemId != R.id.nav_usuaris) {
+                    when (item.itemId) {
+                        R.id.nav_questionaris -> navegarAPrincipal(QuestionarisFragment())
+                        R.id.nav_filtre -> navegarAPrincipal(FiltreFragment())
+                    }
+                }
+                true
+            }
+        }
     } // Finaliza la inicialización de la vista.
 
     private fun initComponents(view: View) { // Busca los controles del layout y los guarda en sus propiedades.
@@ -53,7 +75,7 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) { // Declara la pant
     private fun setupRecyclerView() { // Configura la lista, sus filas y el gesto de deslizamiento.
         adapter = UsuarisAdapter( // Crea el adaptador inicializado con una lista vacía.
             emptyList(), // No muestra elementos hasta que el ViewModel publique los datos.
-            alModificar = { usuari -> navegarA(UsuariFragment.editar(usuari.id)) }, // Al seleccionar una fila, abre el formulario para editar ese usuario.
+            alModificar = { usuari -> navegarA(UsuariFragment.editar(usuari.id)) },
             alEsborrar = { usuari -> confirmarEsborrar(usuari) } // Al pulsar borrar en la fila, pide confirmación para eliminarla.
         ) // Finaliza la creación del adaptador.
         llista.layoutManager = LinearLayoutManager(requireContext()) // Muestra las filas en una columna vertical.
@@ -79,7 +101,7 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) { // Declara la pant
     } // Finaliza la configuración de RecyclerView.
 
     private fun setupListeners() { // Registra las acciones de botones, búsqueda y barra superior.
-        btnTreureFiltre.setOnClickListener { filtreViewModel.netejarFiltre() } // Limpia los criterios activos cuando se pulsa el botón correspondiente.
+        btnTreureFiltre.setOnClickListener { filtreViewModel.netejarFiltre() }
 
         val cerca = barra.menu.findItem(R.id.accio_cerca).actionView as SearchView // Obtiene el SearchView definido como acción en el menú.
         cerca.queryHint = getString(R.string.hint_cerca) // Muestra una sugerencia localizada sobre qué se puede buscar.
@@ -96,39 +118,73 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) { // Declara la pant
             } // Finaliza la acción de envío.
 
             override fun onQueryTextChange(newText: String?): Boolean { // Se ejecuta cada vez que cambia el contenido del campo.
-                filtreViewModel.canviaText(newText.orEmpty()) // Actualiza el texto del filtro; null se convierte en cadena vacía.
+                filtreViewModel.canviaText(newText.orEmpty())
                 return true // Indica que el cambio se ha gestionado.
             } // Finaliza la acción de cambio del texto.
         }) // Finaliza el registro del listener de búsqueda.
 
         barra.setOnMenuItemClickListener { item -> // Escucha las acciones seleccionadas en la barra superior.
             when (item.itemId) { // Decide qué acción corresponde al elemento pulsado.
-                R.id.accio_afegir -> navegarA(UsuariFragment.nou()) // Abre el formulario para añadir un usuario nuevo.
-                R.id.accio_menu -> mostrarMenuPrincipal(barra) // Abre el menú principal anclado en la barra.
+                R.id.accio_afegir -> navegarA(UsuariFragment.nou())
+                R.id.accio_menu -> mostrarMenuPrincipal(barra)
             } // Finaliza la selección de la acción de menú.
             true // Indica que el evento del elemento de menú se ha procesado.
         } // Finaliza el listener de la barra superior.
     } // Finaliza la configuración de los listeners.
 
+    // Substitueix el fragment actual pel nou i el guarda a la pila (backstack).
+    private fun navegarA(fragment: Fragment) {
+        parentFragmentManager.beginTransaction()
+            .setReorderingAllowed(true)
+            .replace(R.id.fragmentContainerView, fragment)
+            .addToBackStack(null)
+            .commit()
+    }
+
+    /** Destí de primer nivell: buida la pila i carrega el fragment (sense tornar enrere). */
+    private fun navegarAPrincipal(fragment: Fragment) {
+        parentFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        parentFragmentManager.beginTransaction()
+            .setReorderingAllowed(true)
+            .replace(R.id.fragmentContainerView, fragment)
+            .commit()
+    }
+
+    // Menú real de l'app (PopupMenu ancorat a la icona ⋮ de la barra).
+    private fun mostrarMenuPrincipal(ancora: View) {
+        val popup = PopupMenu(requireContext(), ancora)
+        popup.menuInflater.inflate(R.menu.menu_principal, popup.menu)
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.accio_configuracio -> navegarA(ConfiguracioFragment())
+                R.id.accio_dades -> navegarA(DadesPersonalsFragment())
+                R.id.accio_ajuda -> navegarA(AjudaFragment())
+                R.id.accio_tancar_sessio -> navegarAPrincipal(LoginFragment())
+            }
+            true
+        }
+        popup.show()
+    }
+
     private fun observeViewModel() { // Conecta los cambios publicados por los ViewModels con la interfaz.
         viewModel.usuaris.observe(viewLifecycleOwner) { it -> // Observa la lista visible mientras esta vista esté activa.
             adapter.updateList(it) // Sustituye los datos del adaptador por la lista actual.
-            txtBuida.isVisible = viewModel.estatCarrega.value == UsuarisViewModel.EstatCarrega.CARREGAT && it.isEmpty()
+            txtBuida.isVisible = viewModel.estatCarrega.value == EstatCarrega.CARREGAT && it.isEmpty()
             txtBuida.setText(if (viewModel.total.value == 0) R.string.usuaris_buits else R.string.llista_buida)
             txtResum.text = getString(R.string.resum_filtre, it.size, viewModel.total.value ?: 0) // Muestra cuántos usuarios pasan el filtro y cuántos hay en total.
         } // Finaliza la observación de la lista de usuarios.
         viewModel.estatCarrega.observe(viewLifecycleOwner) { estat ->
             when (estat) {
-                UsuarisViewModel.EstatCarrega.CARREGANT -> {
+                EstatCarrega.CARREGANT -> {
                     txtBuida.isVisible = false
                     txtEstatCarrega.text = getString(R.string.carregant_llista)
                     txtEstatCarrega.isVisible = true
                 }
-                UsuarisViewModel.EstatCarrega.CARREGAT -> {
+                EstatCarrega.CARREGAT -> {
                     txtEstatCarrega.isVisible = false
                     txtBuida.isVisible = viewModel.usuaris.value.isNullOrEmpty()
                 }
-                UsuarisViewModel.EstatCarrega.ERROR -> {
+                EstatCarrega.ERROR -> {
                     txtBuida.isVisible = false
                     txtEstatCarrega.text = viewModel.error.value ?: getString(R.string.error_carrega_llista)
                     txtEstatCarrega.isVisible = true
@@ -136,23 +192,23 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) { // Declara la pant
             }
         }
         viewModel.error.observe(viewLifecycleOwner) { error ->
-            if (error != null && viewModel.estatCarrega.value != UsuarisViewModel.EstatCarrega.CARREGANT) {
+            if (error != null && viewModel.estatCarrega.value != EstatCarrega.CARREGANT) {
                 Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
             }
-            if (viewModel.estatCarrega.value == UsuarisViewModel.EstatCarrega.ERROR) {
+            if (viewModel.estatCarrega.value == EstatCarrega.ERROR) {
                 txtEstatCarrega.text = error ?: getString(R.string.error_carrega_llista)
             }
         }
         filtreViewModel.filtre.observe(viewLifecycleOwner) { filtre -> // Observa los cambios de criterios del filtro.
-            viewModel.actualitzaLlista(filtre) // Pide al ViewModel de usuarios recalcular la lista para el filtro recibido.
             franjaFiltre.isVisible = filtre.esActiu // Muestra u oculta la franja según el filtro tenga algún criterio activo.
+            viewModel.actualitzaLlista(filtre) // Vuelve a calcular la lista visible según el filtro actual.
         } // Finaliza la observación del filtro.
         viewModel.accioEvent.observe(viewLifecycleOwner) { accio -> // Observa eventos puntuales de alta, edición o eliminación.
             val missatge = when (accio) { // Convierte el evento recibido en el recurso de mensaje correspondiente.
-                UsuarisViewModel.AccioUsuari.AFEGIT -> R.string.toast_usuari_afegit // Selecciona el mensaje para un usuario añadido.
-                UsuarisViewModel.AccioUsuari.MODIFICAT -> R.string.toast_usuari_modificat // Selecciona el mensaje para un usuario modificado.
-                UsuarisViewModel.AccioUsuari.ELIMINAT -> R.string.toast_usuari_eliminat // Selecciona el mensaje para un usuario eliminado.
-                UsuarisViewModel.AccioUsuari.NONE -> null // No crea un mensaje cuando no hay ningún evento pendiente.
+                AccioUsuari.AFEGIT -> R.string.toast_usuari_afegit // Selecciona el mensaje para un usuario añadido.
+                AccioUsuari.MODIFICAT -> R.string.toast_usuari_modificat // Selecciona el mensaje para un usuario modificado.
+                AccioUsuari.ELIMINAT -> R.string.toast_usuari_eliminat // Selecciona el mensaje para un usuario eliminado.
+                AccioUsuari.NONE -> null // No crea un mensaje cuando no hay ningún evento pendiente.
             } // Finaliza la conversión del evento a mensaje.
             if (missatge != null) { // Solo presenta y consume eventos que tienen un mensaje asociado.
                 avisa(getString(missatge)) // Muestra y registra el texto localizado.
@@ -173,10 +229,7 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) { // Declara la pant
                 posicioSwipe?.let { adapter.notifyItemChanged(it) } // Redibuja la fila solo cuando el diálogo venía de un swipe.
             } // Finaliza el listener de cierre del diálogo.
             .setPositiveButton(R.string.esborrar) { _, _ -> // Registra la confirmación de borrado.
-                viewModel.eliminar( // Pide al ViewModel eliminar el usuario y recalcular la lista.
-                    usuari, // Indica qué usuario debe eliminarse.
-                    filtreViewModel.filtre.value ?: FiltreUsuaris() // Pasa el filtro activo o usa un filtro predeterminado si no hay valor.
-                ) // Finaliza la llamada de eliminación.
+                viewModel.eliminar(usuari, filtreViewModel.filtre.value ?: FiltreUsuaris())
             } // Finaliza el manejador del botón de confirmar.
             .show() // Presenta el diálogo en pantalla.
     } // Finaliza la creación y presentación del diálogo.

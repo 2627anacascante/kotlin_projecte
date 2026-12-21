@@ -1,11 +1,13 @@
-package com.example.myapplication // Sitúa esta clase en el paquete principal, donde se encuentran el modelo Usuario y los recursos.
+package com.example.myapplication.adapters
 
-import android.view.View // Proporciona el tipo de la vista que representa una fila.
-import android.widget.ImageButton // Permite acceder al botón gráfico para borrar un usuario.
-import android.widget.TextView // Permite acceder a los textos del nombre y los detalles.
-import androidx.core.view.ViewCompat // Ofrece métodos compatibles para configurar acciones de accesibilidad.
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat // Proporciona acciones estándar para que TalkBack interactúe con la fila.
-import androidx.recyclerview.widget.RecyclerView // Proporciona la clase base ViewHolder utilizada por RecyclerView.
+import android.view.View
+import android.widget.ImageButton
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.example.myapplication.R
+import com.example.myapplication.Usuari
 
 class UsuarisViewHolder(vista: View) : RecyclerView.ViewHolder(vista) { // Recibe la vista de una fila y la entrega al ViewHolder base.
 
@@ -32,13 +34,13 @@ class UsuarisViewHolder(vista: View) : RecyclerView.ViewHolder(vista) { // Recib
         // Reemplaza el nombre predeterminado de la acción de pulsar para describir la edición.
         ViewCompat.replaceAccessibilityAction( // Actualiza una acción accesible de la fila de forma compatible entre versiones de Android.
             itemView, // Aplica la acción al elemento completo de la fila.
-            AccessibilityActionCompat.ACTION_CLICK, // Identifica la acción estándar que se ejecuta al activar o pulsar la fila.
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK, // Identifica la acción estándar que se ejecuta al activar o pulsar la fila.
             context.getString(R.string.accio_editar), // Proporciona el texto que TalkBack anunciará para esa acción.
             null // No hace falta un callback aquí porque el listener de clic ya implementa la edición.
         ) // Finaliza la configuración accesible de la acción de edición.
         ViewCompat.replaceAccessibilityAction( // Añade una acción accesible para borrar desde el menú de acciones de TalkBack.
             itemView, // Aplica la acción a la fila del usuario.
-            AccessibilityActionCompat.ACTION_DISMISS, // Usa la acción estándar de descartar o eliminar un elemento.
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_DISMISS, // Usa la acción estándar de descartar o eliminar un elemento.
             context.getString(R.string.accio_esborrar_usuari, usuari.nom) // Indica en voz alta qué usuario se borraría.
         ) { _, _ -> // Define lo que sucede al ejecutar la acción accesible; los parámetros no se necesitan.
             alEsborrar(usuari) // Llama al callback que normalmente presenta el diálogo de confirmación.

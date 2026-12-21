@@ -1,4 +1,4 @@
-package com.example.myapplication // Indica el paquete principal al que pertenece esta pantalla.
+package com.example.myapplication.fragments
 
 import android.os.Bundle // Proporciona un contenedor para guardar y restaurar el estado de la pantalla.
 import android.view.View // Permite acceder a las vistas y crear identificadores únicos.
@@ -6,10 +6,11 @@ import android.view.accessibility.AccessibilityNodeInfo // Define acciones de ac
 import android.widget.Button // Representa los botones para añadir preguntas y guardar.
 import android.widget.LinearLayout // Contiene en vertical los campos de preguntas.
 import android.widget.ScrollView // Permite desplazar el formulario hasta la última pregunta.
-import android.widget.Toast // Muestra mensajes breves al usuario.
+import android.widget.Toast
 import androidx.core.os.bundleOf // Construye argumentos para crear el fragmento en modo edición.
 import androidx.fragment.app.Fragment // Clase base de esta pantalla.
-import androidx.fragment.app.activityViewModels // Obtiene el ViewModel compartido por los fragmentos de la actividad.
+import com.example.myapplication.Ambit
+import com.example.myapplication.R
 import com.example.myapplication.viewmodel.QuestionarisViewModel // Contiene las operaciones de lectura y escritura de cuestionarios.
 import com.google.android.material.appbar.MaterialToolbar // Barra superior que muestra el título y el botón de regreso.
 import com.google.android.material.chip.ChipGroup // Grupo de opciones para seleccionar el ámbito.
@@ -17,7 +18,7 @@ import com.google.android.material.textfield.TextInputLayout // Contenedor de en
 
 class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questionari) { // Declara el formulario y asocia su layout.
 
-    private val viewModel: QuestionarisViewModel by activityViewModels() // Comparte el ViewModel durante toda la actividad.
+    private val viewModel: QuestionarisViewModel by appViewModels()
     private val campsPreguntes = mutableListOf<TextInputLayout>() // Conserva los campos dinámicos de preguntas para leerlos y validarlos.
     private lateinit var tilTitol: TextInputLayout // Referencia al campo del título, inicializado al crear la vista.
     private lateinit var contenidorPreguntes: LinearLayout // Referencia al contenedor donde se añaden las preguntas.
@@ -28,9 +29,11 @@ class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questi
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { // Se ejecuta cuando el layout del formulario ya está disponible.
         super.onViewCreated(view, savedInstanceState) // Ejecuta la inicialización estándar de Fragment.
-        configurarFletxaEnrere(view) // Configura el botón de la barra superior para volver a la pantalla anterior.
 
         val toolbar = view.findViewById<MaterialToolbar>(R.id.barra) // Obtiene la barra superior del layout.
+        toolbar.setNavigationOnClickListener { // Configura el botón de la barra superior para volver a la pantalla anterior.
+            parentFragmentManager.popBackStack()
+        }
         val esEdicio = questionariId != null // Determina el modo según exista un identificador de cuestionario.
         toolbar.title = getString( // Asigna un título localizado que depende del modo del formulario.
             if (esEdicio) R.string.titol_editar_questionari else R.string.titol_crear_questionari // Elige el recurso para editar o crear.
@@ -46,9 +49,8 @@ class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questi
         } else if (esEdicio) { // Si no se restaura estado, comprueba si se está editando.
             val questionari = viewModel.obtenirPerId(questionariId!!) // Busca el cuestionario usando el ID recibido.
             if (questionari == null) { // Comprueba si el cuestionario ya no existe.
-                Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT) // Prepara un aviso de cuestionario no disponible.
-                    .show() // Muestra el aviso.
-                tornarEnrere() // Regresa porque no hay datos que se puedan editar.
+                Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT).show()
+                parentFragmentManager.popBackStack()
                 return // Detiene la configuración de una pantalla que ya se está cerrando.
             } // Termina la comprobación de existencia.
             tilTitol.editText?.setText(questionari.titol) // Carga el título actual en su campo.
@@ -116,28 +118,26 @@ class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questi
             return // Impide guardar mientras existan datos obligatorios incorrectos.
         } // Finaliza la validación y el retorno temprano si hay errores.
 
-        val alAcabar: (Boolean) -> Unit = { desat -> // Define cómo responder al resultado asíncrono del servidor.
-            if (isAdded) { // Evita actualizar una pantalla que ya se ha separado de la actividad.
-                if (!desat) { // Comprueba si el servidor rechazó la operación o se produjo un error.
-                    Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT).show() // Informa del fallo sin cerrar el formulario.
-                } else { // Continúa cuando la API confirmó el alta o la modificación.
-                    Toast.makeText( // Prepara el mensaje de confirmación de guardado.
-                        requireContext(), // Usa el contexto de la pantalla actual para crear el Toast.
-                        getString( // Obtiene el texto localizado apropiado para la operación realizada.
-                            if (questionariId == null) R.string.toast_questionari_afegit else R.string.toast_modificat, // Elige el mensaje según el modo del formulario.
-                            titol // Inserta el título en el mensaje localizado.
-                        ), // Termina la obtención del mensaje localizado.
-                        Toast.LENGTH_SHORT // Configura el aviso para que dure poco tiempo.
-                    ).show() // Muestra el mensaje de confirmación.
-                    tornarEnrere() // Vuelve a la pantalla anterior tras guardar correctamente.
-                } // Finaliza el tratamiento del resultado.
-            } // Finaliza el tratamiento del resultado.
-        } // Finaliza la función de respuesta.
-        if (questionariId == null) { // Distingue entre la creación y la edición.
-            viewModel.afegir(titol, ambit, preguntes, alAcabar) // Envía el nuevo cuestionario a la API.
-        } else { // En modo edición, conserva el ID original.
-            viewModel.editar(questionariId!!, titol, ambit, preguntes, alAcabar) // Envía los cambios a la API.
-        } // Finaliza la selección de la operación.
+        val id = questionariId
+        val onComplete: (Boolean) -> Unit = { saved ->
+            if (isAdded) {
+                if (!saved) {
+                    Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(
+                            if (id == null) R.string.toast_questionari_afegit else R.string.toast_modificat,
+                            titol
+                        ),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    parentFragmentManager.popBackStack()
+                }
+            }
+        }
+        if (id == null) viewModel.afegir(titol, ambit, preguntes, onComplete)
+        else viewModel.editar(id, titol, ambit, preguntes, onComplete)
     } // Finaliza la validación y el guardado del cuestionario.
 
     private fun restaurarState(state: Bundle) { // Recupera los valores del formulario guardados ante una recreación.

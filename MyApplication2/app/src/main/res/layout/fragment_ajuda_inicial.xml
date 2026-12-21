@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/overlay"
-    tools:context=".AjudaInicialFragment"
+    tools:context=".fragments.AjudaInicialFragment"
     tools:ignore="Overdraw">
 
     <TextView

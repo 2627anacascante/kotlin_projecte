@@ -1,22 +1,28 @@
-package com.example.myapplication // Sitúa esta pantalla en el paquete principal de la aplicación.
+package com.example.myapplication.fragments
 
 import android.os.Bundle // Permite recibir el estado guardado del fragmento al recrear la pantalla.
-import android.util.Log // Permite registrar mensajes de diagnóstico en Logcat.
 import android.view.View // Representa la vista raíz que contiene los componentes de esta pantalla.
 import android.widget.TextView
 import android.widget.Toast // Permite mostrar mensajes breves de confirmación.
+import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.Fragment // Proporciona la clase base para implementar una pantalla con fragmentos.
-import androidx.fragment.app.activityViewModels // Permite compartir el ViewModel con otros fragmentos de la actividad.
+import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.LinearLayoutManager // Organiza los elementos de la lista verticalmente.
 import com.google.android.material.chip.ChipGroup // Permite acceder a los chips para filtrar por ámbito.
 import androidx.recyclerview.widget.RecyclerView // Muestra la lista desplazable de cuestionarios.
+import com.example.myapplication.Ambit
+import com.example.myapplication.Questionari
+import com.example.myapplication.R
+import com.example.myapplication.adapters.QuestionarisAdapter
+import com.example.myapplication.model.EstatCarrega
 import com.google.android.material.appbar.MaterialToolbar // Representa la barra superior con acciones.
-import com.google.android.material.dialog.MaterialAlertDialogBuilder // Construye el diálogo de confirmación al borrar.
+import com.google.android.material.bottomnavigation.BottomNavigationView // Permite marcar y navegar entre las secciones principales.
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.myapplication.viewmodel.QuestionarisViewModel // Contiene los datos y operaciones de cuestionarios.
 
 class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Declara la pantalla de lista y asocia su layout XML.
 
-    private val viewModel: QuestionarisViewModel by activityViewModels() // Obtiene el ViewModel compartido durante la vida de la actividad.
+    private val viewModel: QuestionarisViewModel by appViewModels()
     private lateinit var adapter: QuestionarisAdapter // Guarda el adaptador que conecta la lista de datos con RecyclerView.
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { // Se ejecuta cuando el layout de la pantalla ya está creado.
@@ -25,7 +31,7 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
         // El adaptador recibe los datos y las funciones que ejecutará cuando se interactúe con cada fila.
         adapter = QuestionarisAdapter( // Crea el adaptador de la lista de cuestionarios.
             viewModel.questionaris.value.orEmpty(), // Pasa al adaptador la lista de cuestionarios disponible en el ViewModel.
-            ::veureQuestionari, // Pasa la función que abre el detalle al tocar una fila.
+            { questionari -> navegarA(QuestionariFragment.detall(questionari.id)) },
             ::esborrarQuestionari // Pasa la función que inicia el flujo para borrar una fila.
         ) // Finaliza la construcción del adaptador.
         val llista = view.findViewById<RecyclerView>(R.id.llista) // Busca la lista RecyclerView declarada en el layout.
@@ -37,26 +43,26 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
         val chipsFiltre = view.findViewById<ChipGroup>(R.id.chipsFiltreQuestionaris) // Obtiene el grupo de filtros por ámbito.
         chipsFiltre.check(idChipAmbit(viewModel.ambitFiltrat.value)) // Marca el chip correspondiente al filtro que ya guarda el ViewModel.
         chipsFiltre.setOnCheckedStateChangeListener { group, _ -> // Escucha cuándo cambia la opción seleccionada en el grupo.
-            viewModel.filtrarPerAmbit(group.ambitMarcat()) // Envía el ámbito seleccionado al ViewModel para actualizar la lista.
+            viewModel.filtrarPerAmbit(group.ambitMarcat())
         } // Finaliza la configuración del listener del filtro.
         viewModel.questionaris.observe(viewLifecycleOwner) { questionaris ->
             adapter.update(questionaris)
             txtBuida.visibility = if (
-                viewModel.estatCarrega.value == QuestionarisViewModel.EstatCarrega.CARREGAT && questionaris.isEmpty()
+                viewModel.estatCarrega.value == EstatCarrega.CARREGAT && questionaris.isEmpty()
             ) View.VISIBLE else View.GONE
         }
         viewModel.estatCarrega.observe(viewLifecycleOwner) { estat ->
             when (estat) {
-                QuestionarisViewModel.EstatCarrega.CARREGANT -> {
+                EstatCarrega.CARREGANT -> {
                     txtBuida.visibility = View.GONE
                     txtEstatCarrega.text = getString(R.string.carregant_llista)
                     txtEstatCarrega.visibility = View.VISIBLE
                 }
-                QuestionarisViewModel.EstatCarrega.CARREGAT -> {
+                EstatCarrega.CARREGAT -> {
                     txtEstatCarrega.visibility = View.GONE
                     txtBuida.visibility = if (viewModel.questionaris.value.isNullOrEmpty()) View.VISIBLE else View.GONE
                 }
-                QuestionarisViewModel.EstatCarrega.ERROR -> {
+                EstatCarrega.ERROR -> {
                     txtBuida.visibility = View.GONE
                     txtEstatCarrega.text = viewModel.error.value ?: getString(R.string.error_carrega_llista)
                     txtEstatCarrega.visibility = View.VISIBLE
@@ -64,10 +70,10 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
             }
         }
         viewModel.error.observe(viewLifecycleOwner) { error ->
-            if (error != null && viewModel.estatCarrega.value != QuestionarisViewModel.EstatCarrega.CARREGANT) {
+            if (error != null && viewModel.estatCarrega.value != EstatCarrega.CARREGANT) {
                 Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
             }
-            if (viewModel.estatCarrega.value == QuestionarisViewModel.EstatCarrega.ERROR) {
+            if (viewModel.estatCarrega.value == EstatCarrega.ERROR) {
                 txtEstatCarrega.text = error ?: getString(R.string.error_carrega_llista)
             }
         }
@@ -76,28 +82,76 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
         val barra = view.findViewById<MaterialToolbar>(R.id.barra) // Obtiene la barra que contiene las acciones.
         barra.setOnMenuItemClickListener { item -> // Escucha la selección de una acción de la barra.
             when (item.itemId) { // Comprueba qué elemento del menú se ha pulsado.
-                R.id.accio_afegir -> navegarA(FormulariQuestionariFragment.nou()) // Abre el formulario compartido en modo creación.
-                R.id.accio_menu -> mostrarMenuPrincipal(barra) // Abre el menú principal anclado a la barra.
+                R.id.accio_afegir -> navegarA(FormulariQuestionariFragment.nou())
+                R.id.accio_menu -> mostrarMenuPrincipal(barra)
             } // Finaliza la selección de la acción correspondiente.
             true // Indica que el evento del elemento de menú se ha gestionado.
         } // Finaliza la configuración del listener del menú.
 
-        configurarBarraInferior(view, R.id.nav_questionaris) // Configura la navegación inferior y selecciona la sección de cuestionarios.
+        // Configura la navegación inferior y selecciona la sección de cuestionarios.
+        view.findViewById<BottomNavigationView>(R.id.navInferior).apply {
+            selectedItemId = R.id.nav_questionaris
+            setOnItemSelectedListener { item ->
+                if (item.itemId != R.id.nav_questionaris) {
+                    when (item.itemId) {
+                        R.id.nav_usuaris -> navegarAPrincipal(UsuarisFragment())
+                        R.id.nav_filtre -> navegarAPrincipal(FiltreFragment())
+                    }
+                }
+                true
+            }
+        }
     } // Finaliza la inicialización de la pantalla.
 
-    private fun veureQuestionari(questionari: Questionari) { // Abre el detalle del cuestionario seleccionado.
-        navegarA(QuestionariFragment.detall(questionari.id)) // Crea el fragmento de detalle con el ID y navega hacia él.
-    } // Finaliza la navegación al detalle.
+    // Substitueix el fragment actual pel nou i el guarda a la pila (backstack).
+    private fun navegarA(fragment: Fragment) {
+        parentFragmentManager.beginTransaction()
+            .setReorderingAllowed(true)
+            .replace(R.id.fragmentContainerView, fragment)
+            .addToBackStack(null)
+            .commit()
+    }
+
+    /** Destí de primer nivell: buida la pila i carrega el fragment (sense tornar enrere). */
+    private fun navegarAPrincipal(fragment: Fragment) {
+        parentFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        parentFragmentManager.beginTransaction()
+            .setReorderingAllowed(true)
+            .replace(R.id.fragmentContainerView, fragment)
+            .commit()
+    }
+
+    // Menú real de l'app (PopupMenu ancorat a la icona ⋮ de la barra).
+    private fun mostrarMenuPrincipal(ancora: View) {
+        val popup = PopupMenu(requireContext(), ancora)
+        popup.menuInflater.inflate(R.menu.menu_principal, popup.menu)
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.accio_configuracio -> navegarA(ConfiguracioFragment())
+                R.id.accio_dades -> navegarA(DadesPersonalsFragment())
+                R.id.accio_ajuda -> navegarA(AjudaFragment())
+                R.id.accio_tancar_sessio -> navegarAPrincipal(LoginFragment())
+            }
+            true
+        }
+        popup.show()
+    }
 
     private fun esborrarQuestionari(questionari: Questionari) { // Pide confirmación antes de borrar un cuestionario.
-        MaterialAlertDialogBuilder(requireContext()) // Crea un diálogo Material usando el contexto actual.
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.dialeg_titol_questionari) // Establece el título localizado del diálogo.
             .setMessage(R.string.dialeg_missatge) // Explica en el mensaje que la operación no se puede deshacer.
             .setNegativeButton(R.string.cancellar, null) // Añade la opción de cancelar sin ejecutar ninguna operación.
             .setPositiveButton(R.string.esborrar) { _, _ -> // Registra lo que sucede al confirmar el borrado.
-                viewModel.eliminar(questionari) { eliminat -> // Solicita el borrado remoto y recibe su resultado.
-                    if (isAdded && eliminat) avisa(R.string.toast_eliminat, questionari.titol) // Avisa solo si el servidor confirmó el borrado.
-                } // Finaliza la respuesta al borrado.
+                viewModel.eliminar(questionari) { deleted ->
+                    if (isAdded && deleted) {
+                        Toast.makeText(
+                            requireContext(),
+                            getString(R.string.toast_eliminat, questionari.titol),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
             } // Finaliza la acción de confirmación.
             .show() // Presenta el diálogo en pantalla.
     } // Finaliza el flujo de confirmación para borrar.
@@ -111,10 +165,4 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
         null -> R.id.chipTotsQuestionaris // Si no hay filtro, selecciona el chip que representa todos los ámbitos.
     } // Finaliza la conversión del ámbito a un ID de vista.
 
-    /** Muestra un Toast y registra el mismo texto en Logcat, donde se puede filtrar por "Questionaris". */
-    private fun avisa(missatge: Int, nom: String) { // Construye y presenta un aviso asociado a un recurso de texto y un nombre.
-        val text = getString(missatge, nom) // Obtiene la cadena localizada e inserta el nombre del cuestionario.
-        Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show() // Muestra el aviso durante un periodo breve.
-        Log.d("Questionaris", text) // Escribe el mismo mensaje en Logcat con la etiqueta Questionaris.
-    } // Finaliza la presentación y registro del aviso.
 } // Finaliza la declaración de QuestionarisFragment.

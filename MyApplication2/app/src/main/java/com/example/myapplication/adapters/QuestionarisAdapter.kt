@@ -1,7 +1,11 @@
-package com.example.myapplication // Sitúa el adaptador y los modelos en el paquete principal de la aplicación.
-import android.view.LayoutInflater // Permite crear las vistas de cada fila a partir de un archivo XML.
-import android.view.ViewGroup // Representa el contenedor padre donde RecyclerView colocará las filas.
-import androidx.recyclerview.widget.RecyclerView // Proporciona la clase base para adaptar datos a una lista reciclable.
+package com.example.myapplication.adapters
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.example.myapplication.Questionari
+import com.example.myapplication.adapters.QuestionarisViewHolder
+import com.example.myapplication.R
 
 /** Adapta la lista de cuestionarios a las filas visuales que muestra RecyclerView. */
 class QuestionarisAdapter( // Declara el adaptador que conecta los datos con las filas.

@@ -1,10 +1,13 @@
-package com.example.myapplication // Sitúa esta clase en el paquete principal, donde están los modelos y recursos.
-import android.view.View // Proporciona el tipo de la vista inflada que representa una fila.
-import android.widget.ImageButton // Permite acceder al botón gráfico para borrar el cuestionario.
-import android.widget.TextView // Permite acceder a los textos del título y el resumen.
-import androidx.core.view.ViewCompat // Ofrece operaciones de compatibilidad para gestionar accesibilidad.
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat // Define acciones accesibles personalizadas o estándar para TalkBack.
-import androidx.recyclerview.widget.RecyclerView // Proporciona la clase base ViewHolder usada por RecyclerView.
+package com.example.myapplication.adapters
+
+import android.view.View
+import android.widget.ImageButton
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.example.myapplication.Questionari
+import com.example.myapplication.R
 
 /** Mantiene las referencias a las vistas de una fila de cuestionario y enlaza su contenido y acciones. */
 class QuestionarisViewHolder(vista: View) : RecyclerView.ViewHolder(vista) { // Recibe la vista de una fila y la entrega a RecyclerView.ViewHolder.
@@ -37,13 +40,13 @@ class QuestionarisViewHolder(vista: View) : RecyclerView.ViewHolder(vista) { // 
 
         ViewCompat.replaceAccessibilityAction( // Reemplaza la etiqueta accesible predeterminada de la acción de pulsar.
             itemView, // Aplica la acción al elemento completo de la fila.
-            AccessibilityActionCompat.ACTION_CLICK, // Identifica la acción estándar que TalkBack ejecuta al activar el elemento.
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK, // Identifica la acción estándar que TalkBack ejecuta al activar el elemento.
             context.getString(R.string.accio_veure_questionari, questionari.titol), // Anuncia que la acción abre el detalle de este cuestionario.
             null // No requiere una función adicional porque el listener de clic ya gestiona la acción.
         ) // Finaliza la personalización accesible de la acción de abrir el detalle.
         ViewCompat.replaceAccessibilityAction( // Añade o reemplaza la acción accesible de descartar/eliminar.
             itemView, // Aplica la acción accesible a la fila del cuestionario.
-            AccessibilityActionCompat.ACTION_DISMISS, // Utiliza la acción estándar que lectores de pantalla exponen como descartar.
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_DISMISS, // Utiliza la acción estándar que lectores de pantalla exponen como descartar.
             context.getString(R.string.accio_esborrar_questionari, questionari.titol) // Describe qué cuestionario se borrará al ejecutar esa acción.
         ) { _, _ -> // Define el comportamiento de la acción accesible; los argumentos no son necesarios.
             alEsborrar(questionari) // Invoca el callback que inicia la confirmación de borrado.

@@ -1,18 +1,18 @@
-package com.example.myapplication.view // Sitúa esta actividad en el paquete de las pantallas visuales.
+package com.example.myapplication.activities
 
-import android.content.Intent // Permite solicitar que Android abra otra actividad.
-import android.os.Bundle // Proporciona el estado guardado recibido al crear la actividad.
-import android.view.animation.OvershootInterpolator // Añade un efecto de rebote al final de la animación.
-import android.widget.ImageView // Permite acceder a la imagen del logotipo.
-import android.widget.TextView // Permite acceder a los textos del nombre y el eslogan.
-import androidx.appcompat.app.AppCompatActivity // Proporciona la actividad base compatible con AndroidX.
-import com.example.myapplication.MainActivity // Importa la actividad principal que se abre al terminar la bienvenida.
-import com.example.myapplication.R // Permite referenciar layouts y vistas generados desde recursos.
+import android.content.Intent
+import android.os.Bundle
+import android.view.animation.OvershootInterpolator
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.example.myapplication.MainActivity
+import com.example.myapplication.R
 
 /**
  * Pantalla de benvinguda (splash). És l'Activity d'inici de l'app (LAUNCHER).
  * Anima el logotip (fade + escala amb rebot), després el nom i l'eslogan,
- * i en acabar obre MainActivity i es tanca perquè el botó enrere no hi torni.
+ * i en acabar obre MainActivity (pantalla de login) i es tanca per no tornar-hi amb Enrere.
  */
 class SplashActivity : AppCompatActivity() { // Declara la actividad de bienvenida.
 
@@ -50,7 +50,10 @@ class SplashActivity : AppCompatActivity() { // Declara la actividad de bienveni
 
     private fun obrirApp() { // Abre la actividad principal si el splash sigue activo.
         if (isFinishing) return // Evita navegar si la actividad ya se está cerrando.
-        startActivity(Intent(this, MainActivity::class.java)) // Crea un Intent e inicia MainActivity.
+        startActivity(Intent(this, MainActivity::class.java).apply {
+            putExtra(MainActivity.EXTRA_SKIP_SPLASH, true)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        })
         finish() // Cierra el splash para que Atrás no vuelva a mostrarlo.
     } // Finaliza la navegación a la aplicación principal.
 } // Finaliza la declaración de SplashActivity.

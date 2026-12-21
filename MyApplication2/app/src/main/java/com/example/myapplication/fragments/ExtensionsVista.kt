@@ -1,5 +1,10 @@
-package com.example.myapplication
+package com.example.myapplication.fragments
 
+import com.example.myapplication.Ambit
+import com.example.myapplication.R
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputLayout
 
@@ -35,3 +40,13 @@ fun ChipGroup.marcaAmbit(ambit: Ambit?) {
         null -> clearCheck()
     }
 }
+
+/** ViewModel compartit entre fragments mentre visquin dins la mateixa Activity (hi ha una única Activity a l'app). */
+inline fun <reified VM : ViewModel> Fragment.appViewModels(): Lazy<VM> =
+    lazy(LazyThreadSafetyMode.NONE) {
+        ViewModelProvider(
+            requireActivity(),
+            ViewModelProvider.AndroidViewModelFactory.getInstance(requireActivity().application)
+        )[VM::class.java]
+    }
+

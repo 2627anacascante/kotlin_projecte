@@ -7,6 +7,10 @@ import androidx.lifecycle.MutableLiveData // Permite cambiar datos y notificar a
 import androidx.lifecycle.viewModelScope // Ofrece coroutines que se cancelan al destruirse el ViewModel.
 import com.google.gson.JsonParseException // Representa errores al convertir una respuesta JSON.
 import com.example.myapplication.jsonserverdb.Api // Proporciona el servicio Retrofit de la API.
+import com.example.myapplication.model.AccioUsuari
+import com.example.myapplication.model.EstatCarrega
+import com.example.myapplication.model.EstatFormulari
+import com.example.myapplication.model.ErrorsUsuari
 import kotlinx.coroutines.CancellationException // Permite propagar la cancelación normal de la coroutine.
 import kotlinx.coroutines.Dispatchers // Proporciona dispatchers para elegir el contexto de ejecución.
 import kotlinx.coroutines.launch // Inicia una coroutine ligada al ciclo de vida del ViewModel.
@@ -18,22 +22,6 @@ import java.io.IOException // Representa errores de red o lectura de la respuest
 class UsuarisViewModel(application: Application) : AndroidViewModel(application) { // Gestiona usuarios y sus datos persistentes locales.
 
     private val dadesLocals = application.getSharedPreferences("dades_usuaris", Application.MODE_PRIVATE)
-
-    enum class AccioUsuari { AFEGIT, MODIFICAT, ELIMINAT, NONE } // Define los eventos posibles después de añadir, modificar o eliminar un usuario.
-    enum class EstatCarrega { CARREGANT, CARREGAT, ERROR }
-
-    data class ErrorsUsuari( // Agrupa los errores de validación que puede mostrar el formulario.
-        val nom: Int? = null, // Guarda el recurso del error del nombre; null significa que es válido.
-        val edat: Int? = null, // Guarda el recurso del error de edad; null significa que es válida.
-        val estudis: Int? = null, // Guarda el recurso del error de estudios; null significa que son válidos.
-        val ambit: Int? = null // Guarda el recurso del error de ámbito; null significa que se eligió uno.
-    ) // Finaliza el modelo de errores del formulario.
-
-    sealed class EstatFormulari { // Representa de forma excluyente los estados posibles del formulario.
-        object Idle : EstatFormulari() // Indica que el formulario está inactivo o listo para editarse.
-        object Desat : EstatFormulari() // Indica que el usuario se guardó correctamente.
-        data class Error(val errors: ErrorsUsuari) : EstatFormulari() // Transporta los errores cuando la validación falla.
-    } // Finaliza la definición de estados del formulario.
 
     // Estado de la lista de usuarios que se muestra en pantalla.
     private val _usuaris = MutableLiveData<List<Usuari>>() // Conserva internamente la lista filtrada y permite actualizarla.

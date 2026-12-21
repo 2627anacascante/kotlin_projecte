@@ -1,10 +1,13 @@
-package com.example.myapplication // Sitúa el fragmento en el paquete principal de la aplicación.
+package com.example.myapplication.fragments
 
 import android.os.Bundle // Permite recibir el estado guardado si Android recrea la pantalla.
 import android.view.View // Proporciona el tipo de la vista raíz que se inicializa.
 import android.widget.Button // Permite acceder a los botones de iniciar sesión y registrarse.
 import androidx.fragment.app.Fragment // Proporciona la clase base para las pantallas con fragmentos.
-import androidx.fragment.app.viewModels // Permite crear y conservar un ViewModel asociado a este fragmento.
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.activityViewModels
+import com.example.myapplication.LoginViewModel
+import com.example.myapplication.R
 import com.google.android.material.textfield.TextInputLayout // Contiene cada campo de texto y permite mostrar errores.
 
 /**
@@ -14,7 +17,7 @@ import com.google.android.material.textfield.TextInputLayout // Contiene cada ca
  */
 class LoginFragment : Fragment(R.layout.fragment_login) { // Declara el fragmento y asocia su layout XML.
 
-    private val viewModel: LoginViewModel by viewModels() // Obtiene el ViewModel propio del fragmento de forma diferida.
+    private val viewModel: LoginViewModel by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { // Se ejecuta cuando el layout ya está creado.
         super.onViewCreated(view, savedInstanceState) // Ejecuta la inicialización estándar de Fragment.
@@ -29,19 +32,30 @@ class LoginFragment : Fragment(R.layout.fragment_login) { // Declara el fragment
         viewModel.errorContrasenya.observe(viewLifecycleOwner) { error -> // Observa el error de contraseña mientras vive la vista.
             tilContrasenya.mostraError(error) // Muestra o elimina el error asociado al campo de contraseña.
         } // Termina la observación del error de contraseña.
-        viewModel.loginCorrecte.observe(viewLifecycleOwner) { correcte -> // Reacciona a cada resultado de inicio de sesión.
-            if (correcte) { // Continúa únicamente cuando las credenciales se han aceptado.
-                viewModel.navegacioFeta() // Informa al ViewModel de que el evento ya se consumió.
-                navegarAPrincipal(UsuarisFragment()) // Abre la lista de usuarios como pantalla principal.
-            } // Termina la comprobación de inicio de sesión correcto.
-        } // Termina la observación del resultado de inicio de sesión.
+
+        // Cuando el ViewModel confirma el login, esta pantalla decide a dónde navegar.
+        viewModel.loginCorrecte.observe(viewLifecycleOwner) { correcte ->
+            if (correcte) {
+                viewModel.navegacioFeta()
+                // Destí de primer nivell: buida la pila i carrega el fragment (sense tornar enrere).
+                parentFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                parentFragmentManager.beginTransaction()
+                    .setReorderingAllowed(true)
+                    .replace(R.id.fragmentContainerView, UsuarisFragment())
+                    .commit()
+            }
+        }
 
         // Acciones de la vista: envía al ViewModel las interacciones realizadas por la persona usuaria.
         view.findViewById<Button>(R.id.btnEntrar).setOnClickListener { // Registra la acción del botón para iniciar sesión.
-            viewModel.entrar(tilUsuari.textEscrit().trim(), tilContrasenya.textEscrit()) // Envía el usuario sin espacios exteriores y la contraseña tal cual.
+            viewModel.entrar(tilUsuari.textEscrit().trim(), tilContrasenya.textEscrit())
         } // Termina la acción del botón de iniciar sesión.
         view.findViewById<Button>(R.id.btnRegistre).setOnClickListener { // Registra la acción del botón para abrir el registro.
-            navegarA(RegistreFragment()) // Abre la pantalla para crear una cuenta.
+            parentFragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainerView, RegistreFragment())
+                .addToBackStack(null)
+                .commit()
         } // Termina la acción del botón de registro.
     } // Finaliza la inicialización e interconexión de la vista.
 } // Finaliza la declaración de LoginFragment.
