@@ -6,13 +6,12 @@ import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.example.myapplication.MainActivity
 import com.example.myapplication.R
 
 /**
  * Pantalla de benvinguda (splash). És l'Activity d'inici de l'app (LAUNCHER).
  * Anima el logotip (fade + escala amb rebot), després el nom i l'eslogan,
- * i en acabar obre MainActivity (pantalla de login) i es tanca per no tornar-hi amb Enrere.
+ * i en acabar obre LogoActivity i es tanca per no tornar-hi amb Enrere.
  */
 class SplashActivity : AppCompatActivity() { // Declara la actividad de bienvenida.
 
@@ -50,10 +49,10 @@ class SplashActivity : AppCompatActivity() { // Declara la actividad de bienveni
 
     private fun obrirApp() { // Abre la actividad principal si el splash sigue activo.
         if (isFinishing) return // Evita navegar si la actividad ya se está cerrando.
-        startActivity(Intent(this, MainActivity::class.java).apply {
-            putExtra(MainActivity.EXTRA_SKIP_SPLASH, true)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        })
+        startActivity(
+            Intent(this, LogoActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
         finish() // Cierra el splash para que Atrás no vuelva a mostrarlo.
     } // Finaliza la navegación a la aplicación principal.
 } // Finaliza la declaración de SplashActivity.

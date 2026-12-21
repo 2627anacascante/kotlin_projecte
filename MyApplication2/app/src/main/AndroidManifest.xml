@@ -13,13 +13,26 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.OrientaApp">
-        <activity android:name=".activities.SplashActivity" android:exported="false" />
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity android:name=".activities.SplashActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".activities.LogoActivity" android:exported="false" />
+        <activity android:name=".activities.LoginActivity" android:exported="false" />
+        <activity android:name=".activities.RegistreActivity" android:exported="false" />
+        <activity android:name=".activities.AjudaInicialActivity" android:exported="false" />
+        <activity android:name=".activities.UsuarisActivity" android:exported="false" />
+        <activity android:name=".activities.UsuariActivity" android:exported="false" />
+        <activity android:name=".activities.FiltreActivity" android:exported="false" />
+        <activity android:name=".activities.QuestionarisActivity" android:exported="false" />
+        <activity android:name=".activities.QuestionariActivity" android:exported="false" />
+        <activity android:name=".activities.FormulariQuestionariActivity" android:exported="false" />
+        <activity android:name=".activities.MenuActivity" android:exported="false" />
+        <activity android:name=".activities.ConfiguracioActivity" android:exported="false" />
+        <activity android:name=".activities.DadesPersonalsActivity" android:exported="false" />
+        <activity android:name=".activities.AjudaActivity" android:exported="false" />
     </application>
     <uses-permission android:name="android.permission.INTERNET" />
 

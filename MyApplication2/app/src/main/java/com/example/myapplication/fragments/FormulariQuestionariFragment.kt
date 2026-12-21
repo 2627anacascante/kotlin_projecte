@@ -7,10 +7,12 @@ import android.widget.Button // Representa los botones para añadir preguntas y 
 import android.widget.LinearLayout // Contiene en vertical los campos de preguntas.
 import android.widget.ScrollView // Permite desplazar el formulario hasta la última pregunta.
 import android.widget.Toast
-import androidx.core.os.bundleOf // Construye argumentos para crear el fragmento en modo edición.
 import androidx.fragment.app.Fragment // Clase base de esta pantalla.
+import androidx.fragment.app.activityViewModels
 import com.example.myapplication.Ambit
 import com.example.myapplication.R
+import com.example.myapplication.activities.FormulariQuestionariActivity
+import com.example.myapplication.model.EstatCarrega
 import com.example.myapplication.viewmodel.QuestionarisViewModel // Contiene las operaciones de lectura y escritura de cuestionarios.
 import com.google.android.material.appbar.MaterialToolbar // Barra superior que muestra el título y el botón de regreso.
 import com.google.android.material.chip.ChipGroup // Grupo de opciones para seleccionar el ámbito.
@@ -18,21 +20,23 @@ import com.google.android.material.textfield.TextInputLayout // Contenedor de en
 
 class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questionari) { // Declara el formulario y asocia su layout.
 
-    private val viewModel: QuestionarisViewModel by appViewModels()
+    private val viewModel: QuestionarisViewModel by activityViewModels()
+    private lateinit var activity: FormulariQuestionariActivity // Referencia a la activity, evita recastear requireActivity() en cada método.
     private val campsPreguntes = mutableListOf<TextInputLayout>() // Conserva los campos dinámicos de preguntas para leerlos y validarlos.
     private lateinit var tilTitol: TextInputLayout // Referencia al campo del título, inicializado al crear la vista.
     private lateinit var contenidorPreguntes: LinearLayout // Referencia al contenedor donde se añaden las preguntas.
     private lateinit var chipsAmbit: ChipGroup // Referencia al selector del ámbito del cuestionario.
-
-    private val questionariId: Int? // Devuelve el identificador si el formulario está editando un cuestionario existente.
-        get() = arguments?.getInt(ARG_ID, SENSE_ID)?.takeIf { it != SENSE_ID } // Lee el argumento y convierte el valor centinela en null.
+    private var questionariId: Int? = null // Identificador del cuestionari que s'edita, o null si és nou.
+    private var carregatInicial = false // Evita tornar a omplir els camps si estatCarrega emet més d'un cop.
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { // Se ejecuta cuando el layout del formulario ya está disponible.
         super.onViewCreated(view, savedInstanceState) // Ejecuta la inicialización estándar de Fragment.
+        activity = requireActivity() as FormulariQuestionariActivity
+        questionariId = activity.questionariId
 
         val toolbar = view.findViewById<MaterialToolbar>(R.id.barra) // Obtiene la barra superior del layout.
         toolbar.setNavigationOnClickListener { // Configura el botón de la barra superior para volver a la pantalla anterior.
-            parentFragmentManager.popBackStack()
+            activity.tornarEnrere()
         }
         val esEdicio = questionariId != null // Determina el modo según exista un identificador de cuestionario.
         toolbar.title = getString( // Asigna un título localizado que depende del modo del formulario.
@@ -47,16 +51,8 @@ class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questi
         if (savedInstanceState != null) { // Comprueba si Android guardó el formulario, por ejemplo, antes de una rotación.
             restaurarState(savedInstanceState) // Restaura los valores que la persona estaba editando.
         } else if (esEdicio) { // Si no se restaura estado, comprueba si se está editando.
-            val questionari = viewModel.obtenirPerId(questionariId!!) // Busca el cuestionario usando el ID recibido.
-            if (questionari == null) { // Comprueba si el cuestionario ya no existe.
-                Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT).show()
-                parentFragmentManager.popBackStack()
-                return // Detiene la configuración de una pantalla que ya se está cerrando.
-            } // Termina la comprobación de existencia.
-            tilTitol.editText?.setText(questionari.titol) // Carga el título actual en su campo.
-            chipsAmbit.marcaAmbit(questionari.ambit) // Selecciona el ámbito que tiene guardado.
-            questionari.contingutPreguntes.forEach(::afegirCampPregunta) // Crea un campo con el texto de cada pregunta guardada.
-            if (questionari.contingutPreguntes.isEmpty()) afegirCampPregunta() // Añade un campo vacío si no hay preguntas detalladas.
+            // Com cada Activity té el seu propi ViewModel, els cuestionaris encara s'estan carregant: s'espera l'estat.
+            viewModel.estatCarrega.observe(viewLifecycleOwner) { estat -> carregaQuestionariSiCal(estat) }
         } else { // Si no hay estado guardado ni ID, se trata de un cuestionario nuevo.
             afegirCampPregunta() // Presenta inicialmente un campo para escribir la primera pregunta.
         } // Termina la carga inicial de datos.
@@ -71,6 +67,32 @@ class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questi
             setOnClickListener { desarQuestionari() } // Valida y guarda cuando se pulsa el botón.
         } // Termina la configuración del botón de guardar.
     } // Finaliza la inicialización de la vista.
+
+    /** Omple el formulari en mode edició, un cop el ViewModel ha acabat de carregar els cuestionaris. */
+    private fun carregaQuestionariSiCal(estat: EstatCarrega) {
+        if (carregatInicial) return
+        when (estat) {
+            EstatCarrega.CARREGANT -> Unit
+            EstatCarrega.CARREGAT -> {
+                carregatInicial = true
+                val questionari = viewModel.obtenirPerId(questionariId!!) // Busca el cuestionario usando el ID recibido.
+                if (questionari == null) { // Comprueba si el cuestionario ya no existe.
+                    Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT).show()
+                    activity.tornarEnrere()
+                    return
+                } // Termina la comprobación de existencia.
+                tilTitol.editText?.setText(questionari.titol) // Carga el título actual en su campo.
+                chipsAmbit.marcaAmbit(questionari.ambit) // Selecciona el ámbito que tiene guardado.
+                questionari.contingutPreguntes.forEach(::afegirCampPregunta) // Crea un campo con el texto de cada pregunta guardada.
+                if (questionari.contingutPreguntes.isEmpty()) afegirCampPregunta() // Añade un campo vacío si no hay preguntas detalladas.
+            }
+            EstatCarrega.ERROR -> {
+                carregatInicial = true
+                Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT).show()
+                activity.tornarEnrere()
+            }
+        }
+    }
 
     private fun afegirCampPregunta(textInicial: String = "", enfocar: Boolean = false) { // Crea un campo de pregunta, opcionalmente con texto y foco iniciales.
         val numeroPregunta = campsPreguntes.size + 1 // Calcula el número secuencial para la etiqueta del nuevo campo.
@@ -132,7 +154,7 @@ class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questi
                         ),
                         Toast.LENGTH_SHORT
                     ).show()
-                    parentFragmentManager.popBackStack()
+                    activity.tornarEnrere()
                 }
             }
         }
@@ -141,6 +163,7 @@ class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questi
     } // Finaliza la validación y el guardado del cuestionario.
 
     private fun restaurarState(state: Bundle) { // Recupera los valores del formulario guardados ante una recreación.
+        carregatInicial = true // L'edició ja es va completar abans de la recreació: no cal tornar a esperar la càrrega.
         tilTitol.editText?.setText(state.getString(STATE_TITOL).orEmpty()) // Restaura el título o usa texto vacío si no estaba guardado.
         state.getInt(STATE_AMBIT, View.NO_ID).takeIf { it != View.NO_ID }?.let(chipsAmbit::check) // Restaura la opción de ámbito si había una seleccionada.
         val preguntes = state.getStringArrayList(STATE_PREGUNTES).orEmpty() // Recupera la lista de preguntas o una lista vacía.
@@ -157,17 +180,9 @@ class FormulariQuestionariFragment : Fragment(R.layout.fragment_formulari_questi
         super.onSaveInstanceState(outState) // Deja que Fragment guarde también su estado propio.
     } // Finaliza el guardado del estado de la pantalla.
 
-    companion object { // Agrupa constantes y métodos de fábrica asociados a la clase.
-        private const val ARG_ID = "id_questionari" // Clave del argumento que identifica el cuestionario a editar.
-        private const val SENSE_ID = -1 // Valor centinela que representa que no se ha proporcionado un ID.
+    companion object { // Agrupa constantes asociadas a la clase.
         private const val STATE_TITOL = "estat_titol_questionari" // Clave para guardar y restaurar el título.
         private const val STATE_AMBIT = "estat_ambit_questionari" // Clave para guardar y restaurar el ámbito.
         private const val STATE_PREGUNTES = "estat_preguntes_questionari" // Clave para guardar y restaurar las preguntas.
-
-        fun nou() = FormulariQuestionariFragment() // Crea un formulario sin ID, que funcionará en modo creación.
-
-        fun editar(questionariId: Int) = FormulariQuestionariFragment().apply { // Crea un formulario para editar el cuestionario indicado.
-            arguments = bundleOf(ARG_ID to questionariId) // Coloca el identificador en los argumentos del fragmento.
-        } // Finaliza la creación del formulario de edición.
-    } // Finaliza el bloque de constantes y métodos de fábrica.
+    } // Finaliza el bloque de constantes.
 } // Finaliza la declaración de FormulariQuestionariFragment.

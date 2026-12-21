@@ -5,9 +5,10 @@ import android.view.View // Proporciona el tipo de la vista raíz que recibe el 
 import android.widget.Button // Permite acceder a los botones Aplicar y Limpiar.
 import android.widget.TextView // Permite mostrar el rango de edad elegido.
 import androidx.fragment.app.Fragment // Proporciona la clase base para crear una pantalla con fragmentos.
-import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.activityViewModels
 import com.example.myapplication.FiltreUsuaris
 import com.example.myapplication.R
+import com.example.myapplication.activities.FiltreActivity
 import com.example.myapplication.viewmodel.FiltreViewModel // Importa la lógica y el estado del filtro.
 import com.google.android.material.bottomnavigation.BottomNavigationView // Permite marcar y navegar entre las secciones principales.
 import com.google.android.material.chip.ChipGroup // Permite leer y modificar el ámbito seleccionado.
@@ -16,7 +17,7 @@ import com.google.android.material.textfield.TextInputLayout // Permite leer el 
 
 class FiltreFragment : Fragment(R.layout.fragment_filtre) { // Declara la pantalla de filtros y su layout.
 
-    private val viewModel: FiltreViewModel by appViewModels()
+    private val viewModel: FiltreViewModel by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { // Se ejecuta cuando el layout ya está creado.
         super.onViewCreated(view, savedInstanceState) // Deja que Fragment complete su inicialización normal.
@@ -36,7 +37,7 @@ class FiltreFragment : Fragment(R.layout.fragment_filtre) { // Declara la pantal
 
         view.findViewById<Button>(R.id.btnAplicar).setOnClickListener { // Ejecuta el bloque cuando se pulsa Aplicar.
             val (min, max) = sliderEdat.values.map { it.toInt() } // Convierte los dos valores del selector a edades enteras.
-            viewModel.aplicarFiltre(
+            (requireActivity() as FiltreActivity).onApplyFilter(
                 FiltreUsuaris(
                     text = tilNom.textEscrit().trim(),
                     edatMin = min,
@@ -44,10 +45,9 @@ class FiltreFragment : Fragment(R.layout.fragment_filtre) { // Declara la pantal
                     ambit = chipsAmbit.ambitMarcat()
                 )
             )
-            navegarAPrincipal(UsuarisFragment())
         } // Finaliza el manejador del botón Aplicar.
         view.findViewById<Button>(R.id.btnNetejar).setOnClickListener { // Ejecuta el bloque cuando se pulsa Limpiar.
-            viewModel.netejarFiltre()
+            (requireActivity() as FiltreActivity).onClearFilter()
             mostraFiltre(FiltreUsuaris(), tilNom, sliderEdat, chipsAmbit) // Refleja esos valores predeterminados en los controles de esta pantalla.
         } // Finaliza el manejador del botón Limpiar.
 
@@ -57,23 +57,14 @@ class FiltreFragment : Fragment(R.layout.fragment_filtre) { // Declara la pantal
             setOnItemSelectedListener { item ->
                 if (item.itemId != R.id.nav_filtre) {
                     when (item.itemId) {
-                        R.id.nav_questionaris -> navegarAPrincipal(QuestionarisFragment())
-                        R.id.nav_usuaris -> navegarAPrincipal(UsuarisFragment())
+                        R.id.nav_questionaris -> (requireActivity() as FiltreActivity).onShowQuestionaris()
+                        R.id.nav_usuaris -> (requireActivity() as FiltreActivity).onShowUsuaris()
                     }
                 }
                 true
             }
         }
     } // Finaliza la inicialización de la vista.
-
-    /** Destí de primer nivell: buida la pila i carrega el fragment (sense tornar enrere). */
-    private fun navegarAPrincipal(fragment: Fragment) {
-        parentFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-        parentFragmentManager.beginTransaction()
-            .setReorderingAllowed(true)
-            .replace(R.id.fragmentContainerView, fragment)
-            .commit()
-    }
 
     private fun mostraFiltre( // Declara un método privado que coloca un filtro en los controles.
         filtre: FiltreUsuaris, // Recibe los criterios que deben mostrarse.

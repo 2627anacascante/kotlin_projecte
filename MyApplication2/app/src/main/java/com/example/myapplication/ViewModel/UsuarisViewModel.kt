@@ -4,20 +4,13 @@ import android.app.Application
 import androidx.lifecycle.LiveData // Permite exponer datos observables de solo lectura a las vistas.
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData // Permite cambiar datos y notificar a las vistas que los observan.
-import androidx.lifecycle.viewModelScope // Ofrece coroutines que se cancelan al destruirse el ViewModel.
-import com.google.gson.JsonParseException // Representa errores al convertir una respuesta JSON.
 import com.example.myapplication.jsonserverdb.Api // Proporciona el servicio Retrofit de la API.
 import com.example.myapplication.model.AccioUsuari
 import com.example.myapplication.model.EstatCarrega
 import com.example.myapplication.model.EstatFormulari
 import com.example.myapplication.model.ErrorsUsuari
-import kotlinx.coroutines.CancellationException // Permite propagar la cancelación normal de la coroutine.
-import kotlinx.coroutines.Dispatchers // Proporciona dispatchers para elegir el contexto de ejecución.
-import kotlinx.coroutines.launch // Inicia una coroutine ligada al ciclo de vida del ViewModel.
-import kotlinx.coroutines.withContext // Ejecuta una operación dentro de un dispatcher concreto.
-import retrofit2.HttpException // Representa respuestas HTTP fallidas lanzadas por Retrofit.
-import retrofit2.Response // Representa la respuesta HTTP devuelta por Retrofit.
-import java.io.IOException // Representa errores de red o lectura de la respuesta.
+import com.example.myapplication.viewmodel.carregarLlista
+import com.example.myapplication.viewmodel.executarCanvi
 
 class UsuarisViewModel(application: Application) : AndroidViewModel(application) { // Gestiona usuarios y sus datos persistentes locales.
 
@@ -69,63 +62,6 @@ class UsuarisViewModel(application: Application) : AndroidViewModel(application)
         } // Finaliza el tratamiento de la lista recibida.
     } // Finaliza la solicitud de usuarios.
 
-    private fun <T> carregarLlista( // Comparte la lógica de carga HTTP para listas dentro del ViewModel de usuarios.
-        error: MutableLiveData<String?>, // Recibe el LiveData que publicará un eventual error de descarga.
-        estatCarrega: MutableLiveData<EstatCarrega>,
-        peticio: suspend () -> Response<List<T>>, // Recibe la petición Retrofit suspendible que devuelve una lista.
-        alRebre: (List<T>) -> Unit // Recibe la función que procesa la lista tras una respuesta correcta.
-    ) { // Inicia la operación asíncrona ligada al ciclo de vida del ViewModel.
-        viewModelScope.launch { // Cancela la petición automáticamente cuando se destruye el ViewModel.
-            try { // Agrupa la petición y el tratamiento de la respuesta.
-                val resposta = withContext(Dispatchers.IO) { peticio() } // Ejecuta la petición en el dispatcher de entrada/salida.
-                if (resposta.isSuccessful) { // Comprueba si el código HTTP indica una respuesta correcta.
-                    alRebre(resposta.body().orEmpty()) // Entrega los usuarios al ViewModel para actualizar su estado.
-                    error.value = null // Limpia el error anterior tras una carga correcta.
-                    estatCarrega.value = EstatCarrega.CARREGAT
-                } else { // Gestiona una respuesta HTTP no satisfactoria.
-                    error.value = "Error del servidor: ${resposta.code()}" // Publica el código HTTP recibido.
-                    estatCarrega.value = EstatCarrega.ERROR
-                } // Finaliza la comprobación de la respuesta HTTP.
-            } catch (exception: CancellationException) { // Detecta la cancelación normal de la coroutine.
-                throw exception // Propaga la cancelación en lugar de tratarla como un error.
-            } catch (exception: HttpException) { // Captura una respuesta HTTP fallida lanzada como excepción.
-                error.value = "Error del servidor: ${exception.code()}" // Publica el código HTTP de la excepción.
-                estatCarrega.value = EstatCarrega.ERROR
-            } catch (exception: IOException) { // Captura fallos de conexión o lectura.
-                error.value = "No s'ha pogut connectar: ${exception.message}" // Publica el detalle disponible del error de red.
-                estatCarrega.value = EstatCarrega.ERROR
-            } catch (exception: JsonParseException) { // Captura errores al convertir el JSON recibido.
-                error.value = "No s'ha pogut interpretar la resposta: ${exception.message}" // Informa del error de formato de respuesta.
-                estatCarrega.value = EstatCarrega.ERROR
-            } // Finaliza el tratamiento de errores.
-        } // Finaliza la coroutine de carga.
-    } // Finaliza el helper de carga HTTP.
-
-    private fun executarCanvi( // Ejecuta una operación de creación, modificación o eliminación en el servidor.
-        peticio: suspend () -> Response<*>, // Recibe la llamada Retrofit para la operación solicitada.
-        alExit: (Response<*>) -> Unit // Recibe la acción para actualizar el estado tras una respuesta correcta.
-    ) { // Inicia el trabajo ligado al ciclo de vida del ViewModel.
-        viewModelScope.launch { // Cancela la petición si se destruye el ViewModel.
-            try { // Agrupa la petición y el procesamiento de su respuesta.
-                val resposta = withContext(Dispatchers.IO) { peticio() } // Ejecuta la petición en el dispatcher de entrada/salida.
-                if (resposta.isSuccessful) { // Comprueba si la operación terminó correctamente en el servidor.
-                    alExit(resposta) // Actualiza el estado local con el resultado confirmado.
-                    _error.value = null // Limpia cualquier error anterior.
-                } else { // Gestiona una respuesta HTTP no satisfactoria.
-                    _error.value = "Error del servidor: ${resposta.code()}" // Publica el código HTTP del error.
-                } // Finaliza la comprobación HTTP.
-            } catch (exception: CancellationException) { // Detecta la cancelación normal de la coroutine.
-                throw exception // Propaga la cancelación para no mostrarla como error.
-            } catch (exception: HttpException) { // Captura respuestas HTTP fallidas lanzadas como excepción.
-                _error.value = "Error del servidor: ${exception.code()}" // Publica el código HTTP de la excepción.
-            } catch (exception: IOException) { // Captura errores de red o lectura.
-                _error.value = "No s'ha pogut connectar: ${exception.message}" // Publica el detalle disponible del error de conexión.
-            } catch (exception: JsonParseException) { // Captura errores al convertir la respuesta JSON.
-                _error.value = "No s'ha pogut interpretar la resposta: ${exception.message}" // Informa del error de formato recibido.
-            } // Finaliza el tratamiento de errores.
-        } // Finaliza la coroutine de la operación.
-    } // Finaliza la ejecución de cambios remotos.
-
     /** Calcula la lista visible siempre a partir de la lista completa del repositorio. */
     fun actualitzaLlista(filtre: FiltreUsuaris) { // Recibe los criterios que deben aplicarse a la lista.
         filtreActual = filtre // Conserva el filtro para reaplicarlo cuando lleguen datos remotos.
@@ -135,13 +71,15 @@ class UsuarisViewModel(application: Application) : AndroidViewModel(application)
 
     fun eliminar(usuari: Usuari, filtre: FiltreUsuaris) { // Elimina un usuario y actualiza la lista según el filtro activo.
         executarCanvi( // Ejecuta el borrado en el servidor antes de cambiar la lista.
-            { Api.API().deleteUsuari(usuari.id) } // Envía el ID del usuario al endpoint DELETE.
-        ) { // Actualiza el estado solo si el servidor confirmó el borrado.
-            totsUsuaris = totsUsuaris.filterNot { it.id == usuari.id } // Quita el usuario de la colección completa.
-            esborrarDadesLocals(usuari.id)
-            actualitzaLlista(filtre) // Recalcula la lista visible y el total.
-            _accioEvent.value = AccioUsuari.ELIMINAT // Publica el evento de eliminación.
-        } // Finaliza la actualización posterior al borrado.
+            _error,
+            { Api.API().deleteUsuari(usuari.id) }, // Envía el ID del usuario al endpoint DELETE.
+            { // Actualiza el estado solo si el servidor confirmó el borrado.
+                totsUsuaris = totsUsuaris.filterNot { it.id == usuari.id } // Quita el usuario de la colección completa.
+                esborrarDadesLocals(usuari.id)
+                actualitzaLlista(filtre) // Recalcula la lista visible y el total.
+                _accioEvent.value = AccioUsuari.ELIMINAT // Publica el evento de eliminación.
+            } // Finaliza la actualización posterior al borrado.
+        )
     } // Finaliza la operación de eliminación.
 
     /** Recibe null para preparar un usuario nuevo o un ID para cargar el usuario que se editará. */
@@ -207,19 +145,21 @@ class UsuarisViewModel(application: Application) : AndroidViewModel(application)
         )
         guardarDadesLocals(usuari)
         executarCanvi( // Envía los datos validados al servidor.
-            { if (editId == null) Api.API().afegirUsuari(usuari) else Api.API().updateUsuari(editId, usuari) } // Selecciona POST para alta o PUT para modificación.
-        ) { resposta -> // Actualiza los datos y el formulario cuando el servidor confirma la operación.
-            val usuariDesat = (resposta.body() as? Usuari)?.copy(
-                interessos = interessos,
-                perfil = perfil
-            ) ?: usuari
-            guardarDadesLocals(usuariDesat)
-            totsUsuaris = if (editId == null) totsUsuaris + usuariDesat // Añade el usuario nuevo a la lista completa.
-            else totsUsuaris.map { if (it.id == usuariDesat.id) usuariDesat else it } // Sustituye el usuario modificado por su versión actualizada.
-            actualitzaLlista(filtre) // Recalcula la lista y el total conservando el filtro activo.
-            _accioEvent.value = if (editId == null) AccioUsuari.AFEGIT else AccioUsuari.MODIFICAT // Publica el evento correspondiente.
-            _estatFormulari.value = EstatFormulari.Desat // Indica que el guardado remoto terminó correctamente.
-        } // Finaliza el procesamiento del guardado confirmado.
+            _error,
+            { if (editId == null) Api.API().afegirUsuari(usuari) else Api.API().updateUsuari(editId, usuari) }, // Selecciona POST para alta o PUT para modificación.
+            { resposta -> // Actualiza los datos y el formulario cuando el servidor confirma la operación.
+                val usuariDesat = (resposta.body() as? Usuari)?.copy(
+                    interessos = interessos,
+                    perfil = perfil
+                ) ?: usuari
+                guardarDadesLocals(usuariDesat)
+                totsUsuaris = if (editId == null) totsUsuaris + usuariDesat // Añade el usuario nuevo a la lista completa.
+                else totsUsuaris.map { if (it.id == usuariDesat.id) usuariDesat else it } // Sustituye el usuario modificado por su versión actualizada.
+                actualitzaLlista(filtre) // Recalcula la lista y el total conservando el filtro activo.
+                _accioEvent.value = if (editId == null) AccioUsuari.AFEGIT else AccioUsuari.MODIFICAT // Publica el evento correspondiente.
+                _estatFormulari.value = EstatFormulari.Desat // Indica que el guardado remoto terminó correctamente.
+            } // Finaliza el procesamiento del guardado confirmado.
+        )
     } // Finaliza la validación y el guardado del usuario.
 
     // LiveData vuelve a entregar su último valor a nuevos observadores; por eso se consumen y restablecen los eventos.

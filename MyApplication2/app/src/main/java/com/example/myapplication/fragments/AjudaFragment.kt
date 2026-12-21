@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.Button
 import androidx.fragment.app.Fragment
 import com.example.myapplication.R
+import com.example.myapplication.activities.AjudaActivity
 import com.google.android.material.appbar.MaterialToolbar
 
 class AjudaFragment : Fragment(R.layout.fragment_ajuda) {
@@ -14,16 +15,11 @@ class AjudaFragment : Fragment(R.layout.fragment_ajuda) {
 
         // La fletxa ← de la barra superior torna a la pantalla anterior.
         view.findViewById<MaterialToolbar>(R.id.barra).setNavigationOnClickListener {
-            parentFragmentManager.popBackStack()
+            (requireActivity() as AjudaActivity).tornarEnrere()
         }
 
-        // Substitueix el fragment actual pel nou i el guarda a la pila (backstack).
         view.findViewById<Button>(R.id.btnVeureAjuda).setOnClickListener {
-            parentFragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(R.id.fragmentContainerView, AjudaInicialFragment())
-                .addToBackStack(null)
-                .commit()
+            (requireActivity() as AjudaActivity).onShowHelp()
         }
     }
 }

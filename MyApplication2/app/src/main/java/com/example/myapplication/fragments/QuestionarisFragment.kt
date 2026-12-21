@@ -4,15 +4,15 @@ import android.os.Bundle // Permite recibir el estado guardado del fragmento al 
 import android.view.View // Representa la vista raíz que contiene los componentes de esta pantalla.
 import android.widget.TextView
 import android.widget.Toast // Permite mostrar mensajes breves de confirmación.
-import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.Fragment // Proporciona la clase base para implementar una pantalla con fragmentos.
-import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager // Organiza los elementos de la lista verticalmente.
 import com.google.android.material.chip.ChipGroup // Permite acceder a los chips para filtrar por ámbito.
 import androidx.recyclerview.widget.RecyclerView // Muestra la lista desplazable de cuestionarios.
 import com.example.myapplication.Ambit
 import com.example.myapplication.Questionari
 import com.example.myapplication.R
+import com.example.myapplication.activities.QuestionarisActivity
 import com.example.myapplication.adapters.QuestionarisAdapter
 import com.example.myapplication.model.EstatCarrega
 import com.google.android.material.appbar.MaterialToolbar // Representa la barra superior con acciones.
@@ -22,16 +22,17 @@ import com.example.myapplication.viewmodel.QuestionarisViewModel // Contiene los
 
 class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Declara la pantalla de lista y asocia su layout XML.
 
-    private val viewModel: QuestionarisViewModel by appViewModels()
+    private val viewModel: QuestionarisViewModel by activityViewModels()
     private lateinit var adapter: QuestionarisAdapter // Guarda el adaptador que conecta la lista de datos con RecyclerView.
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { // Se ejecuta cuando el layout de la pantalla ya está creado.
         super.onViewCreated(view, savedInstanceState) // Ejecuta la inicialización estándar de Fragment.
+        val activity = requireActivity() as QuestionarisActivity
 
         // El adaptador recibe los datos y las funciones que ejecutará cuando se interactúe con cada fila.
         adapter = QuestionarisAdapter( // Crea el adaptador de la lista de cuestionarios.
             viewModel.questionaris.value.orEmpty(), // Pasa al adaptador la lista de cuestionarios disponible en el ViewModel.
-            { questionari -> navegarA(QuestionariFragment.detall(questionari.id)) },
+            { questionari -> activity.onOpenQuestionnaire(questionari.id) },
             ::esborrarQuestionari // Pasa la función que inicia el flujo para borrar una fila.
         ) // Finaliza la construcción del adaptador.
         val llista = view.findViewById<RecyclerView>(R.id.llista) // Busca la lista RecyclerView declarada en el layout.
@@ -82,8 +83,8 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
         val barra = view.findViewById<MaterialToolbar>(R.id.barra) // Obtiene la barra que contiene las acciones.
         barra.setOnMenuItemClickListener { item -> // Escucha la selección de una acción de la barra.
             when (item.itemId) { // Comprueba qué elemento del menú se ha pulsado.
-                R.id.accio_afegir -> navegarA(FormulariQuestionariFragment.nou())
-                R.id.accio_menu -> mostrarMenuPrincipal(barra)
+                R.id.accio_afegir -> activity.onAddQuestionnaire()
+                R.id.accio_menu -> activity.onOpenMenu()
             } // Finaliza la selección de la acción correspondiente.
             true // Indica que el evento del elemento de menú se ha gestionado.
         } // Finaliza la configuración del listener del menú.
@@ -94,48 +95,14 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
             setOnItemSelectedListener { item ->
                 if (item.itemId != R.id.nav_questionaris) {
                     when (item.itemId) {
-                        R.id.nav_usuaris -> navegarAPrincipal(UsuarisFragment())
-                        R.id.nav_filtre -> navegarAPrincipal(FiltreFragment())
+                        R.id.nav_usuaris -> activity.onShowUsuaris()
+                        R.id.nav_filtre -> activity.onShowFiltre()
                     }
                 }
                 true
             }
         }
     } // Finaliza la inicialización de la pantalla.
-
-    // Substitueix el fragment actual pel nou i el guarda a la pila (backstack).
-    private fun navegarA(fragment: Fragment) {
-        parentFragmentManager.beginTransaction()
-            .setReorderingAllowed(true)
-            .replace(R.id.fragmentContainerView, fragment)
-            .addToBackStack(null)
-            .commit()
-    }
-
-    /** Destí de primer nivell: buida la pila i carrega el fragment (sense tornar enrere). */
-    private fun navegarAPrincipal(fragment: Fragment) {
-        parentFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-        parentFragmentManager.beginTransaction()
-            .setReorderingAllowed(true)
-            .replace(R.id.fragmentContainerView, fragment)
-            .commit()
-    }
-
-    // Menú real de l'app (PopupMenu ancorat a la icona ⋮ de la barra).
-    private fun mostrarMenuPrincipal(ancora: View) {
-        val popup = PopupMenu(requireContext(), ancora)
-        popup.menuInflater.inflate(R.menu.menu_principal, popup.menu)
-        popup.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.accio_configuracio -> navegarA(ConfiguracioFragment())
-                R.id.accio_dades -> navegarA(DadesPersonalsFragment())
-                R.id.accio_ajuda -> navegarA(AjudaFragment())
-                R.id.accio_tancar_sessio -> navegarAPrincipal(LoginFragment())
-            }
-            true
-        }
-        popup.show()
-    }
 
     private fun esborrarQuestionari(questionari: Questionari) { // Pide confirmación antes de borrar un cuestionario.
         MaterialAlertDialogBuilder(requireContext())

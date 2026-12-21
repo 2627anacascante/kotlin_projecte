@@ -6,25 +6,23 @@ import android.view.accessibility.AccessibilityNodeInfo // Proporciona la acció
 import android.widget.Button // Permite enlazar los botones de guardar y crear cuestionario.
 import android.widget.TextView // Permite mostrar el mensaje de error del ámbito.
 import android.widget.Toast
-import androidx.core.os.bundleOf // Construye argumentos para abrir este fragmento en modo edición.
 import androidx.core.view.isVisible // Proporciona una propiedad sencilla para mostrar u ocultar vistas.
 import androidx.fragment.app.Fragment // Proporciona la clase base para las pantallas con fragmentos.
-import com.example.myapplication.Ambit
+import androidx.fragment.app.activityViewModels
 import com.example.myapplication.FiltreUsuaris
 import com.example.myapplication.R
 import com.example.myapplication.UsuarisViewModel
 import com.example.myapplication.Usuari
+import com.example.myapplication.activities.UsuariActivity
 import com.example.myapplication.model.ErrorsUsuari
 import com.example.myapplication.model.EstatFormulari
-import com.example.myapplication.viewmodel.FiltreViewModel
 import com.google.android.material.appbar.MaterialToolbar // Representa la barra superior con el título y la flecha de regreso.
 import com.google.android.material.chip.ChipGroup // Permite seleccionar el ámbito del usuario.
 import com.google.android.material.textfield.TextInputLayout // Contiene campos de texto y permite presentar errores de validación.
 
 class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantalla de usuario y asocia su layout XML.
 
-    private val viewModel: UsuarisViewModel by appViewModels()
-    private val filterViewModel: FiltreViewModel by appViewModels()
+    private val viewModel: UsuarisViewModel by activityViewModels()
 
     private lateinit var barra: MaterialToolbar // Referencia a la barra superior, que se inicializa al crear la vista.
     private lateinit var tilNom: TextInputLayout // Referencia al campo para escribir el nombre.
@@ -38,20 +36,21 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { // Se ejecuta cuando el layout ya está creado.
         super.onViewCreated(view, savedInstanceState) // Ejecuta la inicialización estándar de Fragment.
+        val activity = requireActivity() as UsuariActivity
         view.findViewById<MaterialToolbar>(R.id.barra).setNavigationOnClickListener { // Configura la flecha de la barra superior para volver a la pantalla previa.
-            parentFragmentManager.popBackStack()
+            activity.tornarEnrere()
         }
         initComponents(view) // Busca y guarda las referencias a los controles del layout.
 
-        // Si no hay ID en los argumentos, el formulario corresponde a un usuario nuevo.
-        val id = idFromArguments(arguments)
+        // Si no hay ID, el formulario corresponde a un usuario nuevo.
+        val id = activity.usuariId
         viewModel.preparaFormulari(id, preservarEstat = savedInstanceState != null)
 
         if (savedInstanceState == null) omplirCamps(viewModel.usuariEnEdicio.value)
         barra.title = getString(if (id == null) R.string.titol_nou_usuari else R.string.titol_editar_usuari) // Muestra un título distinto según se cree o edite.
 
-        setupListeners() // Conecta las acciones de los botones con la lógica correspondiente.
-        observeViewModel() // Observa el estado del formulario para mostrar errores o volver tras guardar.
+        setupListeners(activity) // Conecta las acciones de los botones con la lógica correspondiente.
+        observeViewModel(activity) // Observa el estado del formulario para mostrar errores o volver tras guardar.
         if (savedInstanceState == null) {
             var campsOmplerts = viewModel.usuariEnEdicio.value != null
             viewModel.usuariEnEdicio.observe(viewLifecycleOwner) { usuari ->
@@ -89,13 +88,9 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
         chipsAmbit.marcaAmbit(usuari.ambit) // Marca el ámbito asociado al usuario.
     } // Finaliza la carga de datos del usuario en el formulario.
 
-    private fun setupListeners() { // Configura las acciones de los botones de esta pantalla.
+    private fun setupListeners(activity: UsuariActivity) { // Configura las acciones de los botones de esta pantalla.
         view?.findViewById<Button>(R.id.btnCrearQuestionari)?.setOnClickListener { // Busca el botón opcional y escucha si se pulsa.
-            parentFragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(R.id.fragmentContainerView, FormulariQuestionariFragment.nou())
-                .addToBackStack(null)
-                .commit()
+            activity.onCreateQuestionnaire()
         } // Finaliza el manejador del botón para crear un cuestionario.
 
         btnGuardar.setOnClickListener { // Registra la acción que se ejecuta al pulsar Guardar.
@@ -106,12 +101,12 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
                 interessos = tilInteressos.textEscrit().trim(),
                 perfil = tilPerfil.textEscrit().trim(),
                 ambit = chipsAmbit.ambitMarcat(),
-                filtre = filterViewModel.filtre.value ?: FiltreUsuaris()
+                filtre = FiltreUsuaris()
             )
         } // Finaliza el manejador del botón Guardar.
     } // Finaliza la configuración de los listeners.
 
-    private fun observeViewModel() { // Observa los cambios de estado del formulario publicados por el ViewModel.
+    private fun observeViewModel(activity: UsuariActivity) { // Observa los cambios de estado del formulario publicados por el ViewModel.
         viewModel.error.observe(viewLifecycleOwner) { error ->
             if (error != null) Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
         }
@@ -124,7 +119,7 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
                 } // Finaliza el tratamiento del estado de error.
                 is EstatFormulari.Desat -> {
                     viewModel.resetEstat()
-                    parentFragmentManager.popBackStack()
+                    activity.tornarEnrere()
                 }
             } // Finaliza la selección del estado.
         } // Finaliza la observación del estado del formulario.
@@ -152,18 +147,4 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
         txtErrorAmbit.isVisible = errors.ambit != null // Enseña el mensaje del ámbito solo si ese campo tiene error.
         errors.ambit?.let { txtErrorAmbit.setText(it) } // Si hay recurso de error, lo asigna al texto visible.
     } // Finaliza la actualización de los errores en la interfaz.
-
-    companion object { // Agrupa constantes y métodos de fábrica asociados al fragmento.
-        private const val ARG_ID = "id_usuari" // Clave utilizada para pasar el ID del usuario que se editará.
-        private const val SENSE_ID = -1 // Valor centinela que indica que no se ha proporcionado un ID.
-
-        fun idFromArguments(arguments: Bundle?): Int? =
-            arguments?.getInt(ARG_ID, SENSE_ID)?.takeIf { it != SENSE_ID }
-
-        fun nou() = UsuariFragment() // Crea un formulario sin ID para registrar un usuario nuevo.
-
-        fun editar(id: Int) = UsuariFragment().apply { // Crea un formulario para editar el usuario con el ID recibido.
-            arguments = bundleOf(ARG_ID to id) // Guarda el ID dentro de los argumentos del nuevo fragmento.
-        } // Finaliza la configuración del fragmento de edición.
-    } // Finaliza el bloque de constantes y métodos de fábrica.
 } // Finaliza la declaración de UsuariFragment.

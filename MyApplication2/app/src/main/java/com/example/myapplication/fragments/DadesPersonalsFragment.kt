@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.Button
 import androidx.fragment.app.Fragment
 import com.example.myapplication.R
+import com.example.myapplication.activities.DadesPersonalsActivity
 import com.google.android.material.appbar.MaterialToolbar
 
 class DadesPersonalsFragment : Fragment(R.layout.fragment_dades_personals) {
@@ -13,11 +14,11 @@ class DadesPersonalsFragment : Fragment(R.layout.fragment_dades_personals) {
         super.onViewCreated(view, savedInstanceState)
 
         view.findViewById<MaterialToolbar>(R.id.barra).setNavigationOnClickListener {
-            parentFragmentManager.popBackStack()
+            (requireActivity() as DadesPersonalsActivity).tancar()
         }
 
         view.findViewById<Button>(R.id.btnGuardar).setOnClickListener {
-            parentFragmentManager.popBackStack()
+            (requireActivity() as DadesPersonalsActivity).tancar()
         }
     }
 }

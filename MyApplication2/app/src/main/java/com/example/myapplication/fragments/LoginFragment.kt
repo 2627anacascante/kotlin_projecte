@@ -4,10 +4,10 @@ import android.os.Bundle // Permite recibir el estado guardado si Android recrea
 import android.view.View // Proporciona el tipo de la vista raíz que se inicializa.
 import android.widget.Button // Permite acceder a los botones de iniciar sesión y registrarse.
 import androidx.fragment.app.Fragment // Proporciona la clase base para las pantallas con fragmentos.
-import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.activityViewModels
 import com.example.myapplication.LoginViewModel
 import com.example.myapplication.R
+import com.example.myapplication.activities.LoginActivity
 import com.google.android.material.textfield.TextInputLayout // Contiene cada campo de texto y permite mostrar errores.
 
 /**
@@ -37,25 +37,16 @@ class LoginFragment : Fragment(R.layout.fragment_login) { // Declara el fragment
         viewModel.loginCorrecte.observe(viewLifecycleOwner) { correcte ->
             if (correcte) {
                 viewModel.navegacioFeta()
-                // Destí de primer nivell: buida la pila i carrega el fragment (sense tornar enrere).
-                parentFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-                parentFragmentManager.beginTransaction()
-                    .setReorderingAllowed(true)
-                    .replace(R.id.fragmentContainerView, UsuarisFragment())
-                    .commit()
+                (requireActivity() as LoginActivity).onLoginSuccess()
             }
         }
 
-        // Acciones de la vista: envía al ViewModel las interacciones realizadas por la persona usuaria.
+        // Acciones de la vista: envía al ViewModel o a la activity las interacciones realizadas por la persona usuaria.
         view.findViewById<Button>(R.id.btnEntrar).setOnClickListener { // Registra la acción del botón para iniciar sesión.
-            viewModel.entrar(tilUsuari.textEscrit().trim(), tilContrasenya.textEscrit())
+            (requireActivity() as LoginActivity).onLogin(tilUsuari.textEscrit().trim(), tilContrasenya.textEscrit())
         } // Termina la acción del botón de iniciar sesión.
         view.findViewById<Button>(R.id.btnRegistre).setOnClickListener { // Registra la acción del botón para abrir el registro.
-            parentFragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(R.id.fragmentContainerView, RegistreFragment())
-                .addToBackStack(null)
-                .commit()
+            (requireActivity() as LoginActivity).onRegister()
         } // Termina la acción del botón de registro.
     } // Finaliza la inicialización e interconexión de la vista.
 } // Finaliza la declaración de LoginFragment.

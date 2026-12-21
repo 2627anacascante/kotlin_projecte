@@ -7,18 +7,20 @@ import android.widget.LinearLayout // Contiene en vertical la lista de preguntas
 import android.widget.TextView // Muestra el título, el resumen y cada pregunta.
 import android.widget.Toast
 import androidx.core.view.isVisible
-import androidx.core.os.bundleOf // Construye el Bundle de argumentos que identifica el cuestionario.
 import androidx.fragment.app.Fragment // Clase base de esta pantalla implementada con fragmentos.
+import androidx.fragment.app.activityViewModels
 import com.example.myapplication.Questionari
 import com.example.myapplication.R
+import com.example.myapplication.activities.QuestionariActivity
 import com.example.myapplication.model.EstatCarrega
 import com.example.myapplication.viewmodel.QuestionarisViewModel // Proporciona acceso a los datos del cuestionario.
 import com.google.android.material.appbar.MaterialToolbar // Permite actualizar el título de la barra superior.
 
 class QuestionariFragment : Fragment(R.layout.fragment_questionari) { // Declara la pantalla de detalle y asocia su layout XML.
 
-    private val viewModel: QuestionarisViewModel by appViewModels()
-    private var questionariId: Int = SENSE_ID // Guarda el ID del cuestionario; empieza con un valor que indica que falta.
+    private val viewModel: QuestionarisViewModel by activityViewModels()
+    private lateinit var activity: QuestionariActivity // Referencia a la activity, evita recastear requireActivity() en cada método.
+    private var questionariId: Int = -1 // Guarda el ID del cuestionario; empieza con un valor que indica que falta.
     private lateinit var titol: TextView // Referencia al texto que presenta el título del cuestionario.
     private lateinit var resum: TextView // Referencia al texto con número de preguntas y ámbito.
     private lateinit var preguntes: LinearLayout // Referencia al contenedor donde se dibujan las preguntas.
@@ -28,21 +30,18 @@ class QuestionariFragment : Fragment(R.layout.fragment_questionari) { // Declara
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { // Se ejecuta cuando el layout ya está creado.
         super.onViewCreated(view, savedInstanceState) // Ejecuta la inicialización normal de Fragment.
-        questionariId = arguments?.getInt(ARG_ID, SENSE_ID) ?: SENSE_ID // Lee el ID recibido o usa el valor centinela si no hay argumento.
+        activity = requireActivity() as QuestionariActivity
+        questionariId = activity.questionariId // Lee el ID recibido mitjançant l'activity.
 
         view.findViewById<MaterialToolbar>(R.id.barra).setNavigationOnClickListener { // Configura la flecha de la barra para volver a la pantalla previa.
-            parentFragmentManager.popBackStack()
+            activity.tornarEnrere()
         }
         titol = view.findViewById(R.id.txtTitolDetallQuestionari) // Enlaza la vista que mostrará el título.
         resum = view.findViewById(R.id.txtResumDetallQuestionari) // Enlaza la vista que mostrará el resumen.
         preguntes = view.findViewById(R.id.llistaPreguntesDetall) // Enlaza el contenedor de las preguntas.
         btnEditar = view.findViewById(R.id.btnEditarQuestionari) // Enlaza el botón que permite editar este cuestionario.
         btnEditar.setOnClickListener { // Registra la acción que se ejecuta al pulsar Editar.
-            parentFragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(R.id.fragmentContainerView, FormulariQuestionariFragment.editar(questionariId))
-                .addToBackStack(null)
-                .commit()
+            activity.onEditQuestionnaire(questionariId)
         } // Termina la configuración del botón de edición.
         txtEstatCarrega = view.findViewById(R.id.txtEstatCarregaDetall)
         viewModel.questionaris.observe(viewLifecycleOwner) { renderitza() }
@@ -69,7 +68,7 @@ class QuestionariFragment : Fragment(R.layout.fragment_questionari) { // Declara
             if (!errorDeDisponibilitatMostrat) {
                 errorDeDisponibilitatMostrat = true
                 Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT).show()
-                parentFragmentManager.popBackStack()
+                activity.tornarEnrere()
             }
             return // Detiene el renderizado para no acceder a datos inexistentes.
         } // Finaliza la comprobación de existencia.
@@ -87,22 +86,23 @@ class QuestionariFragment : Fragment(R.layout.fragment_questionari) { // Declara
         ) // Finaliza el formato y asignación del resumen.
         preguntes.removeAllViews() // Elimina preguntas anteriores para evitar duplicados al volver a renderizar.
         if (questionari.contingutPreguntes.isEmpty()) { // Comprueba si hay texto detallado de preguntas guardado.
-            preguntes.addView(TextView(requireContext()).apply { // Crea un texto para informar de que no hay preguntas detalladas.
-                setText(R.string.questionari_sense_preguntes) // Carga el mensaje localizado para este caso.
-                setTextColor(resources.getColor(R.color.text_principal, requireContext().theme)) // Aplica el color principal respetando el tema actual.
-                textSize = 16f // Establece un tamaño legible para el mensaje.
-            }) // Añade el mensaje al contenedor de preguntas.
+            preguntes.addView(crearTextPregunta(getString(R.string.questionari_sense_preguntes))) // Añade el mensaje al contenedor de preguntas.
         } else { // Si existen preguntas detalladas, las presenta una por una.
             questionari.contingutPreguntes.forEachIndexed { index, pregunta -> // Recorre las preguntas conservando su posición.
-                preguntes.addView(TextView(requireContext()).apply { // Crea un TextView para representar una pregunta.
-                    text = getString(R.string.pregunta_detall, index + 1, pregunta) // Numera la pregunta y la formatea con el texto localizado.
-                    setTextColor(resources.getColor(R.color.text_principal, requireContext().theme)) // Aplica el color principal del tema.
-                    textSize = 16f // Usa un tamaño de texto legible.
-                    setPadding(0, 12, 0, 12) // Añade separación vertical alrededor del texto.
-                }) // Inserta la pregunta en el contenedor.
+                val text = getString(R.string.pregunta_detall, index + 1, pregunta) // Numera la pregunta y la formatea con el texto localizado.
+                preguntes.addView(crearTextPregunta(text, ambPadding = true)) // Inserta la pregunta en el contenedor.
             } // Finaliza el recorrido de preguntas.
         } // Finaliza la selección entre mensaje vacío y lista de preguntas.
     } // Finaliza la actualización de la interfaz del detalle.
+
+    /** Crea un TextView amb l'estil comú de les preguntes del detall (color i mida). */
+    private fun crearTextPregunta(text: String, ambPadding: Boolean = false): TextView =
+        TextView(requireContext()).apply {
+            this.text = text
+            setTextColor(resources.getColor(R.color.text_principal, requireContext().theme)) // Aplica el color principal respetando el tema actual.
+            textSize = 16f // Establece un tamaño legible para el mensaje.
+            if (ambPadding) setPadding(0, 12, 0, 12) // Añade separación vertical alrededor del texto si es una pregunta.
+        }
 
     private fun mostrarEstat(missatge: String) {
         txtEstatCarrega.text = missatge
@@ -110,13 +110,4 @@ class QuestionariFragment : Fragment(R.layout.fragment_questionari) { // Declara
         view?.findViewById<View>(R.id.contenidorDetallQuestionari)?.isVisible = false
         btnEditar.isVisible = false
     }
-
-    companion object { // Agrupa constantes y métodos de fábrica relacionados con este fragmento.
-        private const val ARG_ID = "id_questionari" // Nombre de la clave usada para pasar el ID en los argumentos.
-        private const val SENSE_ID = -1 // Valor centinela usado cuando no se ha proporcionado un identificador.
-
-        fun detall(questionariId: Int) = QuestionariFragment().apply { // Crea un fragmento de detalle para el ID indicado.
-            arguments = bundleOf(ARG_ID to questionariId) // Guarda el ID en sus argumentos para recuperarlo al inicializarse.
-        } // Termina la creación del fragmento configurado.
-    } // Finaliza el bloque de constantes y métodos de fábrica.
 } // Finaliza la declaración de QuestionariFragment.

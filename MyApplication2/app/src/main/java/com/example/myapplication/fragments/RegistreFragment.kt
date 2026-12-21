@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment // Proporciona la clase base para las pant
 import androidx.fragment.app.activityViewModels
 import com.example.myapplication.RegistreViewModel
 import com.example.myapplication.R
+import com.example.myapplication.activities.RegistreActivity
 import com.google.android.material.textfield.TextInputLayout // Contiene cada campo y permite presentar sus errores.
 
 /**
@@ -40,18 +41,13 @@ class RegistreFragment : Fragment(R.layout.fragment_registre) { // Declara la pa
             if (correcte) {
                 viewModel.navegacioFeta()
                 Toast.makeText(requireContext(), R.string.compte_creat, Toast.LENGTH_SHORT).show()
-                // Substitueix el fragment actual pel nou i el guarda a la pila (backstack).
-                parentFragmentManager.beginTransaction()
-                    .setReorderingAllowed(true)
-                    .replace(R.id.fragmentContainerView, AjudaInicialFragment())
-                    .addToBackStack(null)
-                    .commit()
+                (requireActivity() as RegistreActivity).onRegisterSuccess()
             }
         }
 
-        // Acciones de la vista: envía los datos o la intención de volver al ViewModel o a la navegación.
+        // Acciones de la vista: envía los datos o la intención de volver a la activity.
         view.findViewById<Button>(R.id.btnCrearCompte).setOnClickListener { // Registra la acción del botón para crear una cuenta.
-            viewModel.crearCompte(
+            (requireActivity() as RegistreActivity).onCreateAccount(
                 tilUsuari.textEscrit().trim(),
                 tilNom.textEscrit().trim(),
                 tilCognoms.textEscrit().trim(),
@@ -61,7 +57,7 @@ class RegistreFragment : Fragment(R.layout.fragment_registre) { // Declara la pa
             )
         } // Termina el manejador del botón de crear cuenta.
         view.findViewById<Button>(R.id.btnJaTens).setOnClickListener { // Registra la acción del botón para quienes ya tienen cuenta.
-            parentFragmentManager.popBackStack()
+            (requireActivity() as RegistreActivity).onReturnToLogin()
         } // Termina el manejador del botón de volver.
     } // Finaliza la inicialización de la vista y sus acciones.
 } // Finaliza la declaración de RegistreFragment.
