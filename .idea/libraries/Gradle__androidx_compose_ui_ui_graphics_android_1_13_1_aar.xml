@@ -1,0 +1,14 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.compose.ui:ui-graphics-android:1.13.1@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/e3822a3b9fd1c4d3a57a6123a2ebdada/transformed/ui-graphics/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/e3822a3b9fd1c4d3a57a6123a2ebdada/transformed/ui-graphics/res" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/e3822a3b9fd1c4d3a57a6123a2ebdada/transformed/ui-graphics/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.compose.ui/ui-graphics-android/1.13.1/2ab58f4b99dde8807e5548051035c5f0cf8ceb35/ui-graphics-1.13.1-samples-sources.jar!/" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.compose.ui/ui-graphics-android/1.13.1/6aba7b8a92e19ffaf5c47f20646da32cc2d397d8/ui-graphics-android-1.13.1-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.compose.runtime:runtime-android:1.13.1@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/358702e82444cc27b552466eb3e419a5/transformed/runtime/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/358702e82444cc27b552466eb3e419a5/transformed/runtime/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.compose.runtime/runtime-android/1.13.1/17afc6fe44736501ebc8760e3a81c345ee982fdd/runtime-android-1.13.1-sources.jar!/" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.compose.runtime/runtime-android/1.13.1/d51c120143d91ea0e86ab8550016787af02d3a1b/runtime-1.13.1-samples-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

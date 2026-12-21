@@ -1,0 +1,14 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.compose.runtime:runtime-saveable-android:1.13.1@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/eced14b898e5657c628645ef0453d66f/transformed/runtime-saveable/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/eced14b898e5657c628645ef0453d66f/transformed/runtime-saveable/res" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/eced14b898e5657c628645ef0453d66f/transformed/runtime-saveable/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.compose.runtime/runtime-saveable-android/1.13.1/25057154a62bdfc38f76f025922eb60c146d5f8/runtime-saveable-1.13.1-samples-sources.jar!/" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.compose.runtime/runtime-saveable-android/1.13.1/8745521f6e4147fddbec2f3e66a886d16b5ad198/runtime-saveable-android-1.13.1-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

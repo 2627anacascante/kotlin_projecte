@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.fragment:fragment-ktx:1.8.9@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/47d2b1bb80ad3affab67b078e01a3c85/transformed/fragment-ktx-1.8.9/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/47d2b1bb80ad3affab67b078e01a3c85/transformed/fragment-ktx-1.8.9/res" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/47d2b1bb80ad3affab67b078e01a3c85/transformed/fragment-ktx-1.8.9/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.fragment/fragment-ktx/1.8.9/2a6b134c40d38415440fc6a109024c0c04cc2001/fragment-ktx-1.8.9-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

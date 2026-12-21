@@ -1,0 +1,12 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.compose.ui:ui-util-android:1.13.1@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/230ebff1b797cf4b63da72d671dd769a/transformed/ui-util/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/230ebff1b797cf4b63da72d671dd769a/transformed/ui-util/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.compose.ui/ui-util-android/1.13.1/ed2b5752111e89c9412d14b1dd7c85ef8b1295e8/ui-util-android-1.13.1-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

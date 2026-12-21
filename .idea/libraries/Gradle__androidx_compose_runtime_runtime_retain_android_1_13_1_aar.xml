@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.compose.runtime:runtime-retain-android:1.13.1@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/5be5a5cc4ea0f9263720ef5a1655a657/transformed/runtime-retain/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/5be5a5cc4ea0f9263720ef5a1655a657/transformed/runtime-retain/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.compose.runtime/runtime-retain-android/1.13.1/db4ece579f967c207e4236d8f361dfb8a5450530/runtime-retain-android-1.13.1-sources.jar!/" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.compose.runtime/runtime-retain-android/1.13.1/e886682822d984482ddc526139404cef7a930100/runtime-retain-1.13.1-samples-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

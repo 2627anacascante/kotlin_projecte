@@ -1,0 +1,14 @@
+<component name="libraryTable">
+  <library name="Gradle: org.jetbrains.kotlin:kotlin-parcelize-runtime:2.5.0" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="org.jetbrains.kotlin" artifactId="kotlin-parcelize-runtime" version="2.5.0" baseVersion="2.5.0" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-parcelize-runtime/2.5.0/aea063f0f573eb14907e712aff5fd906fdde875c/kotlin-parcelize-runtime-2.5.0.jar!/" />
+    </CLASSES>
+    <JAVADOC>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-parcelize-runtime/2.5.0/2ad14aed781c4a73ed4dbb421966d408a0a06686/kotlin-parcelize-runtime-2.5.0-javadoc.jar!/" />
+    </JAVADOC>
+    <SOURCES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-parcelize-runtime/2.5.0/fced8c27f0156e017b064bfcedafb7042e219095/kotlin-parcelize-runtime-2.5.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

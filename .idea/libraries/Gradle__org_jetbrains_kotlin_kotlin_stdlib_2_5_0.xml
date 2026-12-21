@@ -1,0 +1,12 @@
+<component name="libraryTable">
+  <library name="Gradle: org.jetbrains.kotlin:kotlin-stdlib:2.5.0" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="org.jetbrains.kotlin" artifactId="kotlin-stdlib" version="2.5.0" baseVersion="2.5.0" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.5.0/79dede92923d18faac0c7e49539cdbde2691f6c8/kotlin-stdlib-2.5.0.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.5.0/4ec9dec9f887c3ea4b297d401f441d85c28fb473/kotlin-stdlib-2.5.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

@@ -25,6 +25,7 @@ class MainActivity : AppCompatActivity() { // Declara la actividad principal de 
         super.onCreate(savedInstanceState) // Ejecuta la inicialización de la clase base.
         enableEdgeToEdge() // Permite que la ventana use toda la pantalla, incluidas las áreas bajo las barras del sistema.
         setContentView(R.layout.activity_main) // Carga el diseño XML de la actividad.
+
         contenidorLlistes = findViewById(R.id.llistaContenidor) // Busca el panel de las listas y sus acciones.
         contenidorFragments = findViewById(R.id.fragmentContainerView) // Busca el contenedor destinado a los formularios.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets -> // Configura cómo se aplican los espacios de las barras del sistema a la vista principal.
@@ -32,12 +33,14 @@ class MainActivity : AppCompatActivity() { // Declara la actividad principal de 
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom) // Añade espacio interior para evitar que el contenido quede tapado por las barras.
             insets // Devuelve los insets para que puedan seguir propagándose a otras vistas.
         } // Finaliza el listener de insets.
+
         supportFragmentManager.addOnBackStackChangedListener { // Mantiene visibles las listas o el formulario según la navegación.
             val formulariObert = supportFragmentManager.backStackEntryCount > 0 // Comprueba si hay un formulario abierto sobre el panel.
             contenidorLlistes.visibility = if (formulariObert) View.GONE else View.VISIBLE // Oculta las listas mientras se muestra un formulario.
             contenidorFragments.visibility = if (formulariObert) View.VISIBLE else View.GONE // Muestra el formulario solo durante la navegación.
         } // Finaliza el listener de navegación.
 
+        //al viewholder
         val rV = findViewById<RecyclerView>(R.id.rUView) // Busca en el diseño la lista RecyclerView.
 
         val listUsuaris = usuarisViewModel.usuaris.value.orEmpty() // Obtiene los usuarios remotos disponibles o una lista vacía mientras cargan.
@@ -49,6 +52,7 @@ class MainActivity : AppCompatActivity() { // Declara la actividad principal de 
         rV.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this) // Organiza los elementos de la lista en una columna vertical.
         rV.adapter = adapter // Asocia el adaptador para que RecyclerView muestre los usuarios.
 
+        //al viewmodel
         usuarisViewModel.usuaris.observe(this) { usuaris -> // Observa los cambios de la lista remota de usuarios.
             adapter.updateList(usuaris) // Actualiza los elementos que muestra el adaptador con la lista recibida.
         } // Finaliza la observación de usuarios.
@@ -61,6 +65,7 @@ class MainActivity : AppCompatActivity() { // Declara la actividad principal de 
             obrirFormulari(UsuariFragment.nou()) // Abre el formulario de creación de usuarios.
         } // Finaliza la acción de alta de usuarios.
 
+        //al viewholder
         val rVQuestionaris = findViewById<RecyclerView>(R.id.rQView) // Busca en el diseño la lista RecyclerView de cuestionarios.
         val listQuestionaris = questionarisViewModel.questionaris.value.orEmpty() // Obtiene los cuestionarios actuales o una lista vacía mientras cargan.
         questionariAdapter = QuestionarisAdapter( // Crea el adaptador que muestra los cuestionarios.
@@ -71,6 +76,7 @@ class MainActivity : AppCompatActivity() { // Declara la actividad principal de 
         rVQuestionaris.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this) // Organiza los cuestionarios en una columna vertical.
         rVQuestionaris.adapter = questionariAdapter // Asocia el adaptador a la lista de cuestionarios.
 
+        //al viewmodel
         questionarisViewModel.questionaris.observe(this) { questionaris -> // Observa los cambios de la lista de cuestionarios.
             questionariAdapter.update(questionaris) // Actualiza las filas del adaptador con la lista publicada.
         } // Finaliza la observación de cuestionarios.

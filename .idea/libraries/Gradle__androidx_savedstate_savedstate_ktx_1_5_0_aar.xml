@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.savedstate:savedstate-ktx:1.5.0@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/d3b08869a18c8e8d11b3f42495749d43/transformed/savedstate-ktx-1.5.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/d3b08869a18c8e8d11b3f42495749d43/transformed/savedstate-ktx-1.5.0/res" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/d3b08869a18c8e8d11b3f42495749d43/transformed/savedstate-ktx-1.5.0/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.savedstate/savedstate-ktx/1.5.0/d281a4d66d1b5ed25c21373dedb46a67918618d9/savedstate-ktx-1.5.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

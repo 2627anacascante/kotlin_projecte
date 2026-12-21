@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.graphics:graphics-shapes-android:1.0.1@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/440192f2bf6f248800a5e3209e4133e3/transformed/graphics-shapes-release/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/440192f2bf6f248800a5e3209e4133e3/transformed/graphics-shapes-release/res" />
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/9.9.3/transforms/440192f2bf6f248800a5e3209e4133e3/transformed/graphics-shapes-release/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/Downloads/jbr-25.0.5.1-windows-x64-b635.102/bin/caches/modules-2/files-2.1/androidx.graphics/graphics-shapes-android/1.0.1/25e452c0a6209dcec9c5f4b7bfcc873aeada1c30/graphics-shapes-android-1.0.1-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>
