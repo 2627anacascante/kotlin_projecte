@@ -1,8 +1,9 @@
 package com.example.myapplication // Sitúa el ViewModel con los modelos y recursos principales de la aplicación.
 
+import android.app.Application
 import androidx.lifecycle.LiveData // Permite exponer datos observables de solo lectura a las vistas.
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData // Permite cambiar datos y notificar a las vistas que los observan.
-import androidx.lifecycle.ViewModel // Proporciona un estado asociado al ciclo de vida de la pantalla.
 import androidx.lifecycle.viewModelScope // Ofrece coroutines que se cancelan al destruirse el ViewModel.
 import com.google.gson.JsonParseException // Representa errores al convertir una respuesta JSON.
 import com.example.myapplication.jsonserverdb.Api // Proporciona el servicio Retrofit de la API.
@@ -14,9 +15,12 @@ import retrofit2.HttpException // Representa respuestas HTTP fallidas lanzadas p
 import retrofit2.Response // Representa la respuesta HTTP devuelta por Retrofit.
 import java.io.IOException // Representa errores de red o lectura de la respuesta.
 
-class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista de usuarios y el formulario de usuario.
+class UsuarisViewModel(application: Application) : AndroidViewModel(application) { // Gestiona usuarios y sus datos persistentes locales.
+
+    private val dadesLocals = application.getSharedPreferences("dades_usuaris", Application.MODE_PRIVATE)
 
     enum class AccioUsuari { AFEGIT, MODIFICAT, ELIMINAT, NONE } // Define los eventos posibles después de añadir, modificar o eliminar un usuario.
+    enum class EstatCarrega { CARREGANT, CARREGAT, ERROR }
 
     data class ErrorsUsuari( // Agrupa los errores de validación que puede mostrar el formulario.
         val nom: Int? = null, // Guarda el recurso del error del nombre; null significa que es válido.
@@ -39,6 +43,8 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
 
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
+    private val _estatCarrega = MutableLiveData(EstatCarrega.CARREGANT)
+    val estatCarrega: LiveData<EstatCarrega> = _estatCarrega
 
     private val _total = MutableLiveData(0) // Guarda el número total de usuarios sin aplicar el filtro.
     val total: LiveData<Int> = _total // Expone el total a la vista para completar el resumen de resultados.
@@ -52,6 +58,7 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
 
     private val _usuariEnEdicio = MutableLiveData<Usuari?>(null) // Guarda el usuario actual de edición o null si se crea uno nuevo.
     val usuariEnEdicio: LiveData<Usuari?> = _usuariEnEdicio // Expone el usuario cargado como dato observable de solo lectura.
+    private var idUsuariEnEdicio: Int? = null
 
     init { // Bloque de inicialización ejecutado al crear el ViewModel.
         actualitzaLlista(FiltreUsuaris()) // Carga inicialmente todos los usuarios con los criterios predeterminados.
@@ -59,17 +66,24 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
     } // Finaliza la inicialización de la lista.
 
     fun carregarUsuaris() { // Solicita al servidor la lista de usuarios.
+        _estatCarrega.value = EstatCarrega.CARREGANT
+        _error.value = null
         carregarLlista( // Delega la petición y trata la respuesta remota.
             _error, // Publica cualquier error que se produzca al cargar.
+            _estatCarrega,
             { Api.API().llistaUsuaris() } // Define la llamada Retrofit que obtiene usuarios.
         ) { usuaris -> // Recibe la lista descargada correctamente.
-            totsUsuaris = usuaris // Guarda la lista completa recibida del servidor.
+            totsUsuaris = usuaris.map(::aplicarDadesLocals) // Combina los datos del servidor con intereses y perfil guardados localmente.
             actualitzaLlista(filtreActual) // Actualiza la lista visible respetando el filtro seleccionado.
+            idUsuariEnEdicio?.let { id ->
+                _usuariEnEdicio.value = totsUsuaris.firstOrNull { it.id == id }
+            }
         } // Finaliza el tratamiento de la lista recibida.
     } // Finaliza la solicitud de usuarios.
 
     private fun <T> carregarLlista( // Comparte la lógica de carga HTTP para listas dentro del ViewModel de usuarios.
         error: MutableLiveData<String?>, // Recibe el LiveData que publicará un eventual error de descarga.
+        estatCarrega: MutableLiveData<EstatCarrega>,
         peticio: suspend () -> Response<List<T>>, // Recibe la petición Retrofit suspendible que devuelve una lista.
         alRebre: (List<T>) -> Unit // Recibe la función que procesa la lista tras una respuesta correcta.
     ) { // Inicia la operación asíncrona ligada al ciclo de vida del ViewModel.
@@ -79,17 +93,22 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
                 if (resposta.isSuccessful) { // Comprueba si el código HTTP indica una respuesta correcta.
                     alRebre(resposta.body().orEmpty()) // Entrega los usuarios al ViewModel para actualizar su estado.
                     error.value = null // Limpia el error anterior tras una carga correcta.
+                    estatCarrega.value = EstatCarrega.CARREGAT
                 } else { // Gestiona una respuesta HTTP no satisfactoria.
                     error.value = "Error del servidor: ${resposta.code()}" // Publica el código HTTP recibido.
+                    estatCarrega.value = EstatCarrega.ERROR
                 } // Finaliza la comprobación de la respuesta HTTP.
             } catch (exception: CancellationException) { // Detecta la cancelación normal de la coroutine.
                 throw exception // Propaga la cancelación en lugar de tratarla como un error.
             } catch (exception: HttpException) { // Captura una respuesta HTTP fallida lanzada como excepción.
                 error.value = "Error del servidor: ${exception.code()}" // Publica el código HTTP de la excepción.
+                estatCarrega.value = EstatCarrega.ERROR
             } catch (exception: IOException) { // Captura fallos de conexión o lectura.
                 error.value = "No s'ha pogut connectar: ${exception.message}" // Publica el detalle disponible del error de red.
+                estatCarrega.value = EstatCarrega.ERROR
             } catch (exception: JsonParseException) { // Captura errores al convertir el JSON recibido.
                 error.value = "No s'ha pogut interpretar la resposta: ${exception.message}" // Informa del error de formato de respuesta.
+                estatCarrega.value = EstatCarrega.ERROR
             } // Finaliza el tratamiento de errores.
         } // Finaliza la coroutine de carga.
     } // Finaliza el helper de carga HTTP.
@@ -131,21 +150,29 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
             { Api.API().deleteUsuari(usuari.id) } // Envía el ID del usuario al endpoint DELETE.
         ) { // Actualiza el estado solo si el servidor confirmó el borrado.
             totsUsuaris = totsUsuaris.filterNot { it.id == usuari.id } // Quita el usuario de la colección completa.
+            esborrarDadesLocals(usuari.id)
             actualitzaLlista(filtre) // Recalcula la lista visible y el total.
             _accioEvent.value = AccioUsuari.ELIMINAT // Publica el evento de eliminación.
         } // Finaliza la actualización posterior al borrado.
     } // Finaliza la operación de eliminación.
 
     /** Recibe null para preparar un usuario nuevo o un ID para cargar el usuario que se editará. */
-    fun preparaFormulari(id: Int?) { // Prepara el estado del ViewModel para crear o editar un usuario.
-        _usuariEnEdicio.value = id?.let { userId -> totsUsuaris.firstOrNull { it.id == userId } } // Busca el usuario remoto que se editará.
-        _estatFormulari.value = EstatFormulari.Idle // Restablece el formulario al estado inicial.
+    fun preparaFormulari(id: Int?, preservarEstat: Boolean = false) { // Prepara el estado del ViewModel para crear o editar un usuario.
+        val haCanviatMode = idUsuariEnEdicio != id
+        idUsuariEnEdicio = id
+        _usuariEnEdicio.value = id?.let { userId ->
+            totsUsuaris.firstOrNull { it.id == userId }?.let(::aplicarDadesLocals)
+        }
+        _error.value = null
+        if (haCanviatMode || !preservarEstat) _estatFormulari.value = EstatFormulari.Idle
     } // Finaliza la preparación del formulario.
 
     fun guardar( // Valida y guarda un usuario nuevo o los cambios de un usuario existente.
         nom: String, // Recibe el nombre que se introdujo.
         edatText: String, // Recibe la edad como texto, antes de comprobar si puede convertirse a número.
         estudis: String, // Recibe la descripción de estudios.
+        interessos: String,
+        perfil: String,
         ambit: Ambit?, // Recibe el ámbito elegido o null si no se seleccionó ninguno.
         filtre: FiltreUsuaris // Recibe el filtro activo para recalcular correctamente la lista al guardar.
     ) { // Comienza el proceso de validación y almacenamiento.
@@ -164,17 +191,45 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
             return // Detiene el guardado hasta que se corrijan los datos.
         } // Finaliza la comprobación de validez.
 
-        val original = _usuariEnEdicio.value // Comprueba si el formulario está editando o creando un usuario.
-        val usuari = original?.copy(nom = nom, estudis = estudis, ambit = ambit, edat = edat) // Crea el usuario editado conservando el ID.
-            ?: Usuari((totsUsuaris.maxOfOrNull { it.id } ?: 0) + 1, nom, estudis, ambit, edat) // Crea un usuario nuevo con el siguiente ID disponible.
+        val editId = idUsuariEnEdicio
+        val original = _usuariEnEdicio.value
+        if (editId != null && original == null) {
+            _error.value = if (_estatCarrega.value == EstatCarrega.CARREGANT) {
+                "Espera que acabin de carregar-se les dades abans de desar."
+            } else {
+                "Aquest usuari ja no està disponible o no s'ha pogut carregar."
+            }
+            return
+        }
+        val usuari = original?.copy(
+            nom = nom,
+            estudis = estudis,
+            ambit = ambit,
+            edat = edat,
+            interessos = interessos,
+            perfil = perfil
+        ) ?: Usuari(
+            (totsUsuaris.maxOfOrNull { it.id } ?: 0) + 1,
+            nom,
+            estudis,
+            ambit,
+            edat,
+            interessos,
+            perfil
+        )
+        guardarDadesLocals(usuari)
         executarCanvi( // Envía los datos validados al servidor.
-            { if (original == null) Api.API().afegirUsuari(usuari) else Api.API().updateUsuari(usuari.id, usuari) } // Selecciona POST para alta o PUT para modificación.
+            { if (editId == null) Api.API().afegirUsuari(usuari) else Api.API().updateUsuari(editId, usuari) } // Selecciona POST para alta o PUT para modificación.
         ) { resposta -> // Actualiza los datos y el formulario cuando el servidor confirma la operación.
-            val usuariDesat = (resposta.body() as? Usuari) ?: usuari // Usa el elemento devuelto o el enviado si la respuesta no incluye cuerpo.
-            totsUsuaris = if (original == null) totsUsuaris + usuariDesat // Añade el usuario nuevo a la lista completa.
+            val usuariDesat = (resposta.body() as? Usuari)?.copy(
+                interessos = interessos,
+                perfil = perfil
+            ) ?: usuari
+            guardarDadesLocals(usuariDesat)
+            totsUsuaris = if (editId == null) totsUsuaris + usuariDesat // Añade el usuario nuevo a la lista completa.
             else totsUsuaris.map { if (it.id == usuariDesat.id) usuariDesat else it } // Sustituye el usuario modificado por su versión actualizada.
             actualitzaLlista(filtre) // Recalcula la lista y el total conservando el filtro activo.
-            _accioEvent.value = if (original == null) AccioUsuari.AFEGIT else AccioUsuari.MODIFICAT // Publica el evento correspondiente.
+            _accioEvent.value = if (editId == null) AccioUsuari.AFEGIT else AccioUsuari.MODIFICAT // Publica el evento correspondiente.
             _estatFormulari.value = EstatFormulari.Desat // Indica que el guardado remoto terminó correctamente.
         } // Finaliza el procesamiento del guardado confirmado.
     } // Finaliza la validación y el guardado del usuario.
@@ -187,4 +242,25 @@ class UsuarisViewModel : ViewModel() { // Declara la clase que gestiona la lista
     fun resetEstat() { // Restablece el estado del formulario después de haber procesado el resultado.
         _estatFormulari.value = EstatFormulari.Idle // Vuelve al estado inicial para no repetir la navegación de guardado.
     } // Finaliza el reinicio del estado del formulario.
+
+    private fun aplicarDadesLocals(usuari: Usuari): Usuari = usuari.copy(
+        interessos = dadesLocals.getString(clau(usuari.id, "interessos"), usuari.interessos.orEmpty()),
+        perfil = dadesLocals.getString(clau(usuari.id, "perfil"), usuari.perfil.orEmpty())
+    )
+
+    private fun guardarDadesLocals(usuari: Usuari) {
+        dadesLocals.edit()
+            .putString(clau(usuari.id, "interessos"), usuari.interessos.orEmpty())
+            .putString(clau(usuari.id, "perfil"), usuari.perfil.orEmpty())
+            .apply()
+    }
+
+    private fun esborrarDadesLocals(id: Int) {
+        dadesLocals.edit()
+            .remove(clau(id, "interessos"))
+            .remove(clau(id, "perfil"))
+            .apply()
+    }
+
+    private fun clau(id: Int, camp: String) = "usuari_${id}_$camp"
 } // Finaliza la declaración de UsuarisViewModel.

@@ -116,9 +116,11 @@
                 android:visibility="gone" />
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilInteressos"
                 style="@style/CampText"
                 android:hint="@string/hint_interessos">
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etInteressos"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
@@ -138,13 +140,15 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilPerfil"
                 style="@style/CampText"
                 android:hint="@string/hint_perfil">
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etPerfil"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
-                    android:inputType="text" />
+                    android:inputType="textMultiLine" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <Button

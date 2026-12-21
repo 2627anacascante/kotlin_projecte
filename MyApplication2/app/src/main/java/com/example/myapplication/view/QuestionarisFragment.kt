@@ -3,6 +3,7 @@ package com.example.myapplication // Sitúa esta pantalla en el paquete principa
 import android.os.Bundle // Permite recibir el estado guardado del fragmento al recrear la pantalla.
 import android.util.Log // Permite registrar mensajes de diagnóstico en Logcat.
 import android.view.View // Representa la vista raíz que contiene los componentes de esta pantalla.
+import android.widget.TextView
 import android.widget.Toast // Permite mostrar mensajes breves de confirmación.
 import androidx.fragment.app.Fragment // Proporciona la clase base para implementar una pantalla con fragmentos.
 import androidx.fragment.app.activityViewModels // Permite compartir el ViewModel con otros fragmentos de la actividad.
@@ -28,6 +29,8 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
             ::esborrarQuestionari // Pasa la función que inicia el flujo para borrar una fila.
         ) // Finaliza la construcción del adaptador.
         val llista = view.findViewById<RecyclerView>(R.id.llista) // Busca la lista RecyclerView declarada en el layout.
+        val txtBuida = view.findViewById<TextView>(R.id.txtLlistaBuida)
+        val txtEstatCarrega = view.findViewById<TextView>(R.id.txtEstatCarrega)
         llista.layoutManager = LinearLayoutManager(requireContext()) // Configura las filas en una columna vertical.
         llista.adapter = adapter // Asocia el adaptador para que RecyclerView pueda mostrar cuestionarios.
 
@@ -36,7 +39,38 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
         chipsFiltre.setOnCheckedStateChangeListener { group, _ -> // Escucha cuándo cambia la opción seleccionada en el grupo.
             viewModel.filtrarPerAmbit(group.ambitMarcat()) // Envía el ámbito seleccionado al ViewModel para actualizar la lista.
         } // Finaliza la configuración del listener del filtro.
-        viewModel.questionaris.observe(viewLifecycleOwner, adapter::update) // Actualiza el adaptador cada vez que el ViewModel publica otra lista.
+        viewModel.questionaris.observe(viewLifecycleOwner) { questionaris ->
+            adapter.update(questionaris)
+            txtBuida.visibility = if (
+                viewModel.estatCarrega.value == QuestionarisViewModel.EstatCarrega.CARREGAT && questionaris.isEmpty()
+            ) View.VISIBLE else View.GONE
+        }
+        viewModel.estatCarrega.observe(viewLifecycleOwner) { estat ->
+            when (estat) {
+                QuestionarisViewModel.EstatCarrega.CARREGANT -> {
+                    txtBuida.visibility = View.GONE
+                    txtEstatCarrega.text = getString(R.string.carregant_llista)
+                    txtEstatCarrega.visibility = View.VISIBLE
+                }
+                QuestionarisViewModel.EstatCarrega.CARREGAT -> {
+                    txtEstatCarrega.visibility = View.GONE
+                    txtBuida.visibility = if (viewModel.questionaris.value.isNullOrEmpty()) View.VISIBLE else View.GONE
+                }
+                QuestionarisViewModel.EstatCarrega.ERROR -> {
+                    txtBuida.visibility = View.GONE
+                    txtEstatCarrega.text = viewModel.error.value ?: getString(R.string.error_carrega_llista)
+                    txtEstatCarrega.visibility = View.VISIBLE
+                }
+            }
+        }
+        viewModel.error.observe(viewLifecycleOwner) { error ->
+            if (error != null && viewModel.estatCarrega.value != QuestionarisViewModel.EstatCarrega.CARREGANT) {
+                Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
+            }
+            if (viewModel.estatCarrega.value == QuestionarisViewModel.EstatCarrega.ERROR) {
+                txtEstatCarrega.text = error ?: getString(R.string.error_carrega_llista)
+            }
+        }
 
         // La barra superior permite crear un cuestionario nuevo o abrir el menú general de la aplicación.
         val barra = view.findViewById<MaterialToolbar>(R.id.barra) // Obtiene la barra que contiene las acciones.
@@ -67,11 +101,6 @@ class QuestionarisFragment : Fragment(R.layout.fragment_questionaris) { // Decla
             } // Finaliza la acción de confirmación.
             .show() // Presenta el diálogo en pantalla.
     } // Finaliza el flujo de confirmación para borrar.
-
-    override fun onResume() { // Se ejecuta cada vez que la pantalla vuelve a primer plano.
-        super.onResume() // Ejecuta el comportamiento normal de reanudación del fragmento.
-        viewModel.actualitzaLlista() // Vuelve a cargar los datos, por ejemplo, al regresar de crear o editar.
-    } // Finaliza la actualización al reanudar la pantalla.
 
     private fun idChipAmbit(ambit: Ambit?): Int = when (ambit) { // Convierte el ámbito guardado en el ID del chip correspondiente.
         Ambit.INFORMATICA -> R.id.chipInformatica // Devuelve el chip de Informática.

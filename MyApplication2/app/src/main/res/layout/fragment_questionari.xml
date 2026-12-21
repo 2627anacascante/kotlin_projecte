@@ -16,7 +16,18 @@
         app:navigationIcon="@drawable/ic_enrere"
         app:title="@string/titol_detall_questionari" />
 
+    <TextView
+        android:id="@+id/txtEstatCarregaDetall"
+        style="@style/TextNormal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="24dp"
+        android:gravity="center"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
+
     <ScrollView
+        android:id="@+id/contenidorDetallQuestionari"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">

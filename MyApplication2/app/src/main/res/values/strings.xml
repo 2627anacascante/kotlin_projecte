@@ -167,6 +167,10 @@
     <string name="treure_filtre">Treure filtre</string>
     <string name="resum_filtre">Mostrant %1$d de %2$d usuaris</string>
     <string name="llista_buida">Cap usuari compleix el filtre. Prova de treure algun criteri.</string>
+    <string name="usuaris_buits">No hi ha usuaris per mostrar.</string>
+    <string name="questionaris_buits">No hi ha qüestionaris per mostrar amb aquest filtre.</string>
+    <string name="carregant_llista">Carregant…</string>
+    <string name="error_carrega_llista">No s\'ha pogut carregar la llista.</string>
     <string name="rang_edat_titol">Rang d\'edat</string>
     <string name="rang_edat">Entre %1$d i %2$d anys</string>
     <string name="accio_cerca">Cercar</string>

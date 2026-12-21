@@ -6,6 +6,7 @@ import android.widget.Button // Permite enlazar el botón para editar el cuestio
 import android.widget.LinearLayout // Contiene en vertical la lista de preguntas del detalle.
 import android.widget.TextView // Muestra el título, el resumen y cada pregunta.
 import android.widget.Toast // Presenta avisos breves al usuario.
+import androidx.core.view.isVisible
 import androidx.core.os.bundleOf // Construye el Bundle de argumentos que identifica el cuestionario.
 import androidx.fragment.app.Fragment // Clase base de esta pantalla implementada con fragmentos.
 import androidx.fragment.app.activityViewModels // Permite compartir el ViewModel con el resto de la actividad.
@@ -20,6 +21,8 @@ class QuestionariFragment : Fragment(R.layout.fragment_questionari) { // Declara
     private lateinit var resum: TextView // Referencia al texto con número de preguntas y ámbito.
     private lateinit var preguntes: LinearLayout // Referencia al contenedor donde se dibujan las preguntas.
     private lateinit var btnEditar: Button // Referencia al botón para abrir el formulario de edición.
+    private lateinit var txtEstatCarrega: TextView
+    private var errorDeDisponibilitatMostrat = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { // Se ejecuta cuando el layout ya está creado.
         super.onViewCreated(view, savedInstanceState) // Ejecuta la inicialización normal de Fragment.
@@ -33,23 +36,40 @@ class QuestionariFragment : Fragment(R.layout.fragment_questionari) { // Declara
         btnEditar.setOnClickListener { // Registra la acción que se ejecuta al pulsar Editar.
             navegarA(FormulariQuestionariFragment.editar(questionariId)) // Abre el formulario compartido en modo edición para este ID.
         } // Termina la configuración del botón de edición.
+        txtEstatCarrega = view.findViewById(R.id.txtEstatCarregaDetall)
+        viewModel.questionaris.observe(viewLifecycleOwner) { renderitza() }
+        viewModel.estatCarrega.observe(viewLifecycleOwner) { renderitza() }
         renderitza() // Carga y presenta los datos del cuestionario en las vistas.
     } // Finaliza la inicialización de la pantalla.
 
-    override fun onResume() { // Se ejecuta cuando el fragmento vuelve a primer plano.
-        super.onResume() // Ejecuta el comportamiento normal de reanudación del fragmento.
-        if (::titol.isInitialized) renderitza() // Refresca el detalle después de volver de editar, si la vista ya está lista.
-    } // Finaliza la actualización al reanudar.
-
     private fun renderitza() { // Busca los datos actuales y actualiza el contenido visual del detalle.
+        when (viewModel.estatCarrega.value) {
+            QuestionarisViewModel.EstatCarrega.CARREGANT, null -> {
+                mostrarEstat(getString(R.string.carregant_llista))
+                return
+            }
+            QuestionarisViewModel.EstatCarrega.ERROR -> {
+                mostrarEstat(viewModel.error.value ?: getString(R.string.error_carrega_llista))
+                return
+            }
+            QuestionarisViewModel.EstatCarrega.CARREGAT -> Unit
+        }
         val questionari = viewModel.obtenirPerId(questionariId) // Recupera del ViewModel el cuestionario identificado por el ID.
         if (questionari == null) { // Comprueba si ya no existe el cuestionario solicitado.
-            Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT) // Prepara el aviso de que no hay datos para mostrar.
-                .show() // Muestra el aviso en pantalla.
-            tornarEnrere() // Regresa a la pantalla anterior, porque el detalle ya no es válido.
+            mostrarEstat(getString(R.string.questionari_no_disponible))
+            btnEditar.isVisible = false
+            if (!errorDeDisponibilitatMostrat) {
+                errorDeDisponibilitatMostrat = true
+                Toast.makeText(requireContext(), R.string.questionari_no_disponible, Toast.LENGTH_SHORT).show()
+                tornarEnrere()
+            }
             return // Detiene el renderizado para no acceder a datos inexistentes.
         } // Finaliza la comprobación de existencia.
 
+        errorDeDisponibilitatMostrat = false
+        txtEstatCarrega.isVisible = false
+        view?.findViewById<View>(R.id.contenidorDetallQuestionari)?.isVisible = true
+        btnEditar.isVisible = true
         view?.findViewById<MaterialToolbar>(R.id.barra)?.title = questionari.titol // Actualiza el título de la barra si la vista y la barra están disponibles.
         titol.text = questionari.titol // Muestra el título dentro del contenido de la pantalla.
         resum.text = getString( // Crea el resumen usando el formato localizado definido en recursos.
@@ -75,6 +95,13 @@ class QuestionariFragment : Fragment(R.layout.fragment_questionari) { // Declara
             } // Finaliza el recorrido de preguntas.
         } // Finaliza la selección entre mensaje vacío y lista de preguntas.
     } // Finaliza la actualización de la interfaz del detalle.
+
+    private fun mostrarEstat(missatge: String) {
+        txtEstatCarrega.text = missatge
+        txtEstatCarrega.isVisible = true
+        view?.findViewById<View>(R.id.contenidorDetallQuestionari)?.isVisible = false
+        btnEditar.isVisible = false
+    }
 
     companion object { // Agrupa constantes y métodos de fábrica relacionados con este fragmento.
         private const val ARG_ID = "id_questionari" // Nombre de la clave usada para pasar el ID en los argumentos.

@@ -12,7 +12,9 @@ data class Usuari(
     val estudis: String,
     @field:SerializedName("ambit")
     val ambit: Ambit,
-    val edat: Int
+    val edat: Int,
+    val interessos: String? = "",
+    val perfil: String? = ""
 )
     : Parcelable
 

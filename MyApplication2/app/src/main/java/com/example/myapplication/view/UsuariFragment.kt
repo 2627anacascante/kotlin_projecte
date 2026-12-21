@@ -5,6 +5,7 @@ import android.view.View // Representa la vista raíz y permite buscar controles
 import android.view.accessibility.AccessibilityNodeInfo // Proporciona la acción para mover el foco accesible de TalkBack.
 import android.widget.Button // Permite enlazar los botones de guardar y crear cuestionario.
 import android.widget.TextView // Permite mostrar el mensaje de error del ámbito.
+import android.widget.Toast
 import androidx.core.os.bundleOf // Construye argumentos para abrir este fragmento en modo edición.
 import androidx.core.view.isVisible // Proporciona una propiedad sencilla para mostrar u ocultar vistas.
 import androidx.fragment.app.Fragment // Proporciona la clase base para las pantallas con fragmentos.
@@ -23,6 +24,8 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
     private lateinit var tilNom: TextInputLayout // Referencia al campo para escribir el nombre.
     private lateinit var tilEdat: TextInputLayout // Referencia al campo para escribir la edad.
     private lateinit var tilEstudis: TextInputLayout // Referencia al campo para escribir los estudios.
+    private lateinit var tilInteressos: TextInputLayout
+    private lateinit var tilPerfil: TextInputLayout
     private lateinit var chipsAmbit: ChipGroup // Referencia al grupo de opciones de ámbito.
     private lateinit var txtErrorAmbit: TextView // Referencia al texto que informa de un ámbito no seleccionado.
     private lateinit var btnGuardar: Button // Referencia al botón para guardar los datos.
@@ -35,15 +38,25 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
         // Si no hay ID en los argumentos, el formulario corresponde a un usuario nuevo.
         val id = arguments?.getInt(ARG_ID, SENSE_ID)?.takeIf { it != SENSE_ID } // Lee el ID y convierte el valor centinela en null.
 
-        // Solo inicializa los datos una vez: Android restaura los campos de la vista al recrearla.
-        if (savedInstanceState == null) { // Evita volver a cargar los datos si la pantalla se está recreando.
-            viewModel.preparaFormulari(id) // Prepara en el ViewModel el usuario nuevo o el usuario existente que se editará.
-            omplirCamps(viewModel.usuariEnEdicio.value) // Rellena los campos con el usuario actual si se encontró.
-        } // Finaliza la inicialización condicional del formulario.
+        viewModel.preparaFormulari(id, preservarEstat = savedInstanceState != null)
+        if (savedInstanceState == null) omplirCamps(viewModel.usuariEnEdicio.value)
         barra.title = getString(if (id == null) R.string.titol_nou_usuari else R.string.titol_editar_usuari) // Muestra un título distinto según se cree o edite.
 
         setupListeners() // Conecta las acciones de los botones con la lógica correspondiente.
         observeViewModel() // Observa el estado del formulario para mostrar errores o volver tras guardar.
+        if (savedInstanceState == null) {
+            var campsOmplerts = viewModel.usuariEnEdicio.value != null
+            viewModel.usuariEnEdicio.observe(viewLifecycleOwner) { usuari ->
+                if (usuari != null && !campsOmplerts) {
+                    val formulariEsBuit = tilNom.textEscrit().isBlank() &&
+                        tilEdat.textEscrit().isBlank() &&
+                        tilEstudis.textEscrit().isBlank() &&
+                        chipsAmbit.checkedChipId == View.NO_ID
+                    if (formulariEsBuit) omplirCamps(usuari)
+                    campsOmplerts = true
+                }
+            }
+        }
     } // Finaliza la inicialización de la vista.
 
     private fun initComponents(view: View) { // Busca los controles del XML y los guarda en las propiedades de la clase.
@@ -51,6 +64,8 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
         tilNom = view.findViewById(R.id.tilNom) // Obtiene el campo del nombre.
         tilEdat = view.findViewById(R.id.tilEdat) // Obtiene el campo de la edad.
         tilEstudis = view.findViewById(R.id.tilEstudis) // Obtiene el campo de los estudios.
+        tilInteressos = view.findViewById(R.id.tilInteressos)
+        tilPerfil = view.findViewById(R.id.tilPerfil)
         chipsAmbit = view.findViewById(R.id.chipsAmbit) // Obtiene el selector de ámbito.
         txtErrorAmbit = view.findViewById(R.id.txtErrorAmbit) // Obtiene el texto de error del ámbito.
         btnGuardar = view.findViewById(R.id.btnGuardar) // Obtiene el botón para guardar el usuario.
@@ -61,6 +76,8 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
         tilNom.editText?.setText(usuari.nom) // Muestra el nombre guardado si existe el campo de texto interno.
         tilEdat.editText?.setText(usuari.edat.toString()) // Convierte la edad a texto y la muestra en el formulario.
         tilEstudis.editText?.setText(usuari.estudis) // Muestra los estudios guardados.
+        tilInteressos.editText?.setText(usuari.interessos.orEmpty())
+        tilPerfil.editText?.setText(usuari.perfil.orEmpty())
         chipsAmbit.marcaAmbit(usuari.ambit) // Marca el ámbito asociado al usuario.
     } // Finaliza la carga de datos del usuario en el formulario.
 
@@ -74,6 +91,8 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
                 nom = tilNom.textEscrit().trim(), // Lee el nombre y elimina espacios sobrantes al principio y al final.
                 edatText = tilEdat.textEscrit().trim(), // Lee la edad como texto y elimina espacios exteriores.
                 estudis = tilEstudis.textEscrit().trim(), // Lee los estudios y elimina espacios exteriores.
+                interessos = tilInteressos.textEscrit().trim(),
+                perfil = tilPerfil.textEscrit().trim(),
                 ambit = chipsAmbit.ambitMarcat(), // Obtiene el ámbito elegido o null si no se ha seleccionado ninguno.
                 filtre = filtreViewModel.filtre.value ?: FiltreUsuaris() // Pasa el filtro activo o usa los criterios predeterminados.
             ) // Finaliza la llamada de guardado al ViewModel.
@@ -81,6 +100,9 @@ class UsuariFragment : Fragment(R.layout.fragment_usuari) { // Declara la pantal
     } // Finaliza la configuración de los listeners.
 
     private fun observeViewModel() { // Observa los cambios de estado del formulario publicados por el ViewModel.
+        viewModel.error.observe(viewLifecycleOwner) { error ->
+            if (error != null) Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
+        }
         viewModel.estatFormulari.observe(viewLifecycleOwner) { estat -> // Recibe cada estado mientras la vista de este fragmento esté activa.
             when (estat) { // Decide qué hacer según el estado publicado.
                 is UsuarisViewModel.EstatFormulari.Idle -> mostraErrors(UsuarisViewModel.ErrorsUsuari()) // En estado inicial limpia los mensajes de error.

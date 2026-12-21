@@ -28,6 +28,7 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) { // Declara la pant
     private lateinit var franjaFiltre: View // Guarda la franja que aparece cuando hay un filtro activo.
     private lateinit var txtResum: TextView // Guarda el texto que resume los resultados visibles y totales.
     private lateinit var txtBuida: TextView // Guarda el mensaje que informa de que no hay usuarios visibles.
+    private lateinit var txtEstatCarrega: TextView
     private lateinit var btnTreureFiltre: Button // Guarda el botón que limpia el filtro.
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) { // Se ejecuta cuando el layout ya está creado.
@@ -45,6 +46,7 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) { // Declara la pant
         franjaFiltre = view.findViewById(R.id.franjaFiltre) // Obtiene la franja que indica si el filtro está activo.
         txtResum = view.findViewById(R.id.txtResumFiltre) // Obtiene el texto con el resumen de resultados.
         txtBuida = view.findViewById(R.id.txtLlistaBuida) // Obtiene el mensaje que se muestra cuando la lista está vacía.
+        txtEstatCarrega = view.findViewById(R.id.txtEstatCarrega)
         btnTreureFiltre = view.findViewById(R.id.btnTreureFiltre) // Obtiene el botón para restablecer los filtros.
     } // Finaliza la búsqueda y asignación de los controles.
 
@@ -111,9 +113,36 @@ class UsuarisFragment : Fragment(R.layout.fragment_usuaris) { // Declara la pant
     private fun observeViewModel() { // Conecta los cambios publicados por los ViewModels con la interfaz.
         viewModel.usuaris.observe(viewLifecycleOwner) { it -> // Observa la lista visible mientras esta vista esté activa.
             adapter.updateList(it) // Sustituye los datos del adaptador por la lista actual.
-            txtBuida.isVisible = it.isEmpty() // Muestra el mensaje vacío solo cuando no hay resultados.
+            txtBuida.isVisible = viewModel.estatCarrega.value == UsuarisViewModel.EstatCarrega.CARREGAT && it.isEmpty()
+            txtBuida.setText(if (viewModel.total.value == 0) R.string.usuaris_buits else R.string.llista_buida)
             txtResum.text = getString(R.string.resum_filtre, it.size, viewModel.total.value ?: 0) // Muestra cuántos usuarios pasan el filtro y cuántos hay en total.
         } // Finaliza la observación de la lista de usuarios.
+        viewModel.estatCarrega.observe(viewLifecycleOwner) { estat ->
+            when (estat) {
+                UsuarisViewModel.EstatCarrega.CARREGANT -> {
+                    txtBuida.isVisible = false
+                    txtEstatCarrega.text = getString(R.string.carregant_llista)
+                    txtEstatCarrega.isVisible = true
+                }
+                UsuarisViewModel.EstatCarrega.CARREGAT -> {
+                    txtEstatCarrega.isVisible = false
+                    txtBuida.isVisible = viewModel.usuaris.value.isNullOrEmpty()
+                }
+                UsuarisViewModel.EstatCarrega.ERROR -> {
+                    txtBuida.isVisible = false
+                    txtEstatCarrega.text = viewModel.error.value ?: getString(R.string.error_carrega_llista)
+                    txtEstatCarrega.isVisible = true
+                }
+            }
+        }
+        viewModel.error.observe(viewLifecycleOwner) { error ->
+            if (error != null && viewModel.estatCarrega.value != UsuarisViewModel.EstatCarrega.CARREGANT) {
+                Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
+            }
+            if (viewModel.estatCarrega.value == UsuarisViewModel.EstatCarrega.ERROR) {
+                txtEstatCarrega.text = error ?: getString(R.string.error_carrega_llista)
+            }
+        }
         filtreViewModel.filtre.observe(viewLifecycleOwner) { filtre -> // Observa los cambios de criterios del filtro.
             viewModel.actualitzaLlista(filtre) // Pide al ViewModel de usuarios recalcular la lista para el filtro recibido.
             franjaFiltre.isVisible = filtre.esActiu // Muestra u oculta la franja según el filtro tenga algún criterio activo.

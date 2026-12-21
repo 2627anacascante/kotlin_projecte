@@ -18,6 +18,8 @@ import java.io.IOException // Representa errores de red o lectura de la respuest
 
 class QuestionarisViewModel : ViewModel() { // Declara la clase que gestiona los datos y acciones de cuestionarios.
 
+    enum class EstatCarrega { CARREGANT, CARREGAT, ERROR }
+
     private val _ambitFiltrat = MutableLiveData<Ambit?>(null) // Guarda el ámbito elegido; null significa que no hay filtro.
     val ambitFiltrat: LiveData<Ambit?> = _ambitFiltrat // Expone el ámbito actual como dato observable de solo lectura.
 
@@ -27,6 +29,8 @@ class QuestionarisViewModel : ViewModel() { // Declara la clase que gestiona los
 
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
+    private val _estatCarrega = MutableLiveData(EstatCarrega.CARREGANT)
+    val estatCarrega: LiveData<EstatCarrega> = _estatCarrega
 
     init { // Bloque de inicialización que se ejecuta al crear el ViewModel.
         actualitzaLlista() // Carga inicialmente los cuestionarios según el filtro predeterminado.
@@ -34,8 +38,11 @@ class QuestionarisViewModel : ViewModel() { // Declara la clase que gestiona los
     } // Finaliza la inicialización de la lista.
 
     fun carregarQuestionaris() { // Solicita al servidor la lista de cuestionarios.
+        _estatCarrega.value = EstatCarrega.CARREGANT
+        _error.value = null
         carregarLlista( // Delega la petición y el procesamiento de su respuesta.
             _error, // Publica cualquier error que se produzca al cargar.
+            _estatCarrega,
             { Api.API().llistaQuestionaris() } // Define la llamada Retrofit para obtener los cuestionarios.
         ) { questionaris -> // Recibe la lista descargada correctamente.
             totsQuestionaris = questionaris // Guarda la lista completa recibida del servidor.
@@ -45,6 +52,7 @@ class QuestionarisViewModel : ViewModel() { // Declara la clase que gestiona los
 
     private fun <T> carregarLlista( // Comparte la lógica de carga HTTP para listas dentro del ViewModel de cuestionarios.
         error: MutableLiveData<String?>, // Recibe el LiveData que publicará un eventual error de descarga.
+        estatCarrega: MutableLiveData<EstatCarrega>,
         peticio: suspend () -> Response<List<T>>, // Recibe la petición Retrofit suspendible que devuelve una lista.
         alRebre: (List<T>) -> Unit // Recibe la función que procesa la lista tras una respuesta correcta.
     ) { // Inicia la operación asíncrona ligada al ciclo de vida del ViewModel.
@@ -54,17 +62,22 @@ class QuestionarisViewModel : ViewModel() { // Declara la clase que gestiona los
                 if (resposta.isSuccessful) { // Comprueba si el código HTTP indica una respuesta correcta.
                     alRebre(resposta.body().orEmpty()) // Entrega los cuestionarios al ViewModel para actualizar su estado.
                     error.value = null // Limpia el error anterior tras una carga correcta.
+                    estatCarrega.value = EstatCarrega.CARREGAT
                 } else { // Gestiona una respuesta HTTP no satisfactoria.
                     error.value = "Error del servidor: ${resposta.code()}" // Publica el código HTTP recibido.
+                    estatCarrega.value = EstatCarrega.ERROR
                 } // Finaliza la comprobación de la respuesta HTTP.
             } catch (exception: CancellationException) { // Detecta la cancelación normal de la coroutine.
                 throw exception // Propaga la cancelación en lugar de tratarla como un error.
             } catch (exception: HttpException) { // Captura una respuesta HTTP fallida lanzada como excepción.
                 error.value = "Error del servidor: ${exception.code()}" // Publica el código HTTP de la excepción.
+                estatCarrega.value = EstatCarrega.ERROR
             } catch (exception: IOException) { // Captura fallos de conexión o lectura.
                 error.value = "No s'ha pogut connectar: ${exception.message}" // Publica el detalle disponible del error de red.
+                estatCarrega.value = EstatCarrega.ERROR
             } catch (exception: JsonParseException) { // Captura errores al convertir el JSON recibido.
                 error.value = "No s'ha pogut interpretar la resposta: ${exception.message}" // Informa del error de formato de respuesta.
+                estatCarrega.value = EstatCarrega.ERROR
             } // Finaliza el tratamiento de errores.
         } // Finaliza la coroutine de carga.
     } // Finaliza el helper de carga HTTP.
