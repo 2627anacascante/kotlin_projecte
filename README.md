@@ -284,3 +284,200 @@ Per esborrar lliscant la fila faig servir `ItemTouchHelper.SimpleCallback`:
 8. Editar un usuari amb un filtre posat: s'edita l'usuari correcte.
 9. Lliscar una fila i cancel·lar: la fila torna al seu lloc.
 10. Girar el mòbil a cada pantalla: no es perd el filtre ni el que he escrit.
+
+---
+
+# ACT08.1 — Retrofit
+
+## Què he fet
+
+He canviat d'on surten les dades: abans `RepositoriUsuaris` guardava la llista en memòria, dins de l'app. Ara els usuaris i els qüestionaris venen d'un **servidor real** per internet, amb **Retrofit**. Carregar, afegir, editar i esborrar ja no és instantani: és una petició que triga una mica i que pot fallar (per exemple, si no hi ha connexió).
+
+## Què és Retrofit
+
+Retrofit és una llibreria que converteix una interfície de Kotlin en peticions HTTP de veritat. Jo només escric **què** vull demanar; Retrofit s'encarrega de muntar la petició, enviar-la i convertir la resposta (JSON) en objectes Kotlin.
+
+Tot això viu a `service/`:
+
+- **`UService.kt`**: la interfície amb totes les rutes del servidor.
+- **`Api.kt`**: qui crea i guarda la instància de Retrofit.
+
+## La interfície `UService`
+
+Cada funció representa una ruta del servidor. L'anotació diu el verb HTTP i la ruta; la funció diu què s'envia i què es rep:
+
+```kotlin
+interface UService {
+    @GET("usuaris")
+    suspend fun llistaUsuaris(): Response<List<Usuari>>
+
+    @GET("usuaris/{idusuari}")
+    suspend fun getUsuari(@Path("idusuari") idusuari: Int): Response<Usuari>
+
+    @POST("usuaris")
+    suspend fun afegirUsuari(@Body usuari: Usuari): Response<Usuari>
+
+    @PUT("usuaris/{idusuari}")
+    suspend fun updateUsuari(@Path("idusuari") idusuari: Int, @Body usuari: Usuari): Response<Usuari>
+
+    @DELETE("usuaris/{idusuari}")
+    suspend fun deleteUsuari(@Path("idusuari") idusuari: Int): Response<Unit>
+}
+```
+
+- `@GET`, `@POST`, `@PUT`, `@DELETE` diuen quin verb HTTP fa servir cada petició, com als apunts.
+- `@Path("idusuari")` substitueix `{idusuari}` de la ruta pel valor que li passo (per exemple, `usuaris/3`).
+- `@Body` diu que aquell paràmetre s'envia convertit a JSON dins la petició (per crear o actualitzar).
+- `Response<T>` no és directament l'usuari: és **tota la resposta HTTP** (codi, capçaleres i cos). Així puc mirar `resposta.isSuccessful` i `resposta.code()` abans de fer servir `resposta.body()`.
+- Totes són `suspend fun`: només es poden cridar des d'una corrutina, mai directament. Per als qüestionaris hi ha les mateixes cinc rutes (`llistaQuestionaris`, `getQuestionari`, `afegirQuestionari`, `updateQuestionari`, `deleteQuestionari`).
+
+## `Api`: una sola instància de Retrofit
+
+Crear un client de Retrofit no és gratis (llegeix configuració, prepara el conversor...), així que no en vull un de nou cada vegada que faig una petició. `Api` el crea **una sola vegada** i el reutilitza sempre:
+
+```kotlin
+class Api {
+    companion object {
+        private var api: UService? = null
+
+        @Synchronized
+        fun API(): UService {
+            if (api == null) {
+                val gsondateformat = GsonBuilder()
+                    .setDateFormat("yyyy-MM-dd'T'HH:mm:ss")
+                    .create()
+
+                api = Retrofit.Builder()
+                    .addConverterFactory(GsonConverterFactory.create(gsondateformat))
+                    .baseUrl("http://82.70.72.145:3001/")
+                    .build()
+                    .create(UService::class.java)
+            }
+            return api!!
+        }
+    }
+}
+```
+
+- `companion object` fa que `api` i la funció `API()` siguin compartits per tota l'aplicació, no d'una instància concreta de `Api`.
+- La primera vegada que algú crida `Api.API()`, `api` és `null` i es construeix el `Retrofit`. Les següents vegades, com que `api` ja no és `null`, es retorna directament el que hi havia: per això només n'hi ha un.
+- `@Synchronized` evita que, si dos trossos de codi criden `Api.API()` alhora just abans que n'hi hagi cap de creat, s'acabin creant dos clients Retrofit a la vegada.
+- `GsonConverterFactory` és qui tradueix el JSON que arriba del servidor a classes Kotlin (`Usuari`, `Questionari`) i al revés. Li dic el format de data (`"yyyy-MM-dd'T'HH:mm:ss"`) perquè sense indicar-ho, Gson no sap com llegir les dates que envia el servidor.
+- Per fer una petició, sempre és `Api.API().nomDeLaFuncio(...)`, mai `UService(...)` directament: la interfície només descriu què es pot demanar, qui ho sap fer de veritat és la instància que crea Retrofit.
+
+## Corrutines: perquè no es pengi la pantalla
+
+Una petició a internet pot trigar. Si es fes al fil principal (el que dibuixa la pantalla), l'app es quedaria congelada fins que arribés la resposta. Per evitar-ho faig servir **corrutines**, que deixen el fil principal lliure mentre s'espera la resposta.
+
+Totes les funcions de `UService` són `suspend fun`: és Kotlin dient que aquesta funció pot "pausar-se" sense bloquejar el fil que la crida, i continuar quan arribi la resposta. Per cridar-les fa falta estar dins una corrutina.
+
+## `viewModelScope`: on viuen les corrutines
+
+Cada ViewModel pot llançar corrutines amb `viewModelScope.launch { ... }`. La gràcia de `viewModelScope` és que està lligat al cicle de vida del ViewModel: si el ViewModel es destrueix (per exemple, surto de la pantalla), la corrutina es cancel·la sola, i així no intento actualitzar un `LiveData` que ja ningú observa.
+
+Dins de la corrutina, faig la petició amb `withContext(Dispatchers.IO)`:
+
+```kotlin
+viewModelScope.launch {
+    val resposta = withContext(Dispatchers.IO) { peticio() }
+    ...
+}
+```
+
+`Dispatchers.IO` és el grup de fils pensat per a operacions lentes com la xarxa o els fitxers. `withContext` mou només aquell tros de codi a aquest fil, i quan la petició acaba, torna sol al fil des d'on s'havia cridat, per poder actualitzar el `LiveData` amb normalitat.
+
+## `CarregaXarxa.kt`: la part que es repetia
+
+`UsuarisViewModel` i `QuestionarisViewModel` necessitaven exactament el mateix mecanisme dues vegades: llançar la corrutina, fer la petició, mirar si ha anat bé i, si no, distingir quin tipus d'error ha estat (de servidor, de connexió o de format de resposta) per mostrar un missatge adequat.
+
+En comptes de repetir-ho a cada ViewModel, ho he tret a `viewmodel/CarregaXarxa.kt` com a **funcions d'extensió de `ViewModel`** (no una classe base, com als apunts d'extensions): afegeixen una funció nova a `ViewModel` sense haver d'heretar de res.
+
+```kotlin
+fun <T> ViewModel.carregarLlista(
+    error: MutableLiveData<String?>,
+    estatCarrega: MutableLiveData<EstatCarrega>,
+    peticio: suspend () -> Response<List<T>>,
+    alRebre: (List<T>) -> Unit
+) {
+    viewModelScope.launch {
+        try {
+            val resposta = withContext(Dispatchers.IO) { peticio() }
+            if (resposta.isSuccessful) {
+                alRebre(resposta.body().orEmpty())
+                error.value = null
+                estatCarrega.value = EstatCarrega.CARREGAT
+            } else {
+                error.value = "Error del servidor: ${resposta.code()}"
+                estatCarrega.value = EstatCarrega.ERROR
+            }
+        } catch (exception: HttpException) {
+            error.value = "Error del servidor: ${exception.code()}"
+            estatCarrega.value = EstatCarrega.ERROR
+        } catch (exception: IOException) {
+            error.value = "No s'ha pogut connectar: ${exception.message}"
+            estatCarrega.value = EstatCarrega.ERROR
+        }
+        // ...i el mateix patró per JsonParseException i CancellationException.
+    }
+}
+```
+
+- `fun <T> ViewModel.carregarLlista(...)` vol dir que és una funció genèrica (serveix per a llistes d'`Usuari`, de `Questionari` o de qualsevol altra cosa) que s'afegeix a tots els `ViewModel`. Per cridar-la, no cal passar-li el ViewModel: ja la crido com si fos un mètode seu, perquè `this` dins la funció és el ViewModel que la crida, i per això pot fer servir `viewModelScope` directament.
+- Rep els `LiveData` que ha d'actualitzar (`error`, `estatCarrega`) i dues funcions: `peticio`, que diu quina crida de `UService` fer, i `alRebre`, que diu què fer amb la llista si tot va bé. Així cada ViewModel decideix **què** es crida i **què** es fa amb el resultat, però la part de corrutina i gestió d'errors és sempre la mateixa.
+- `CancellationException` es torna a llançar (`throw exception`) en lloc de tractar-la com un error, perquè és el mecanisme normal amb què Android cancel·la una corrutina (per exemple, en destruir el ViewModel); si la capturés com un error més, sortiria un missatge d'error fals cada vegada que es cancel·la una petició en curs.
+- Hi ha una segona funció bessona, `executarCanvi`, amb la mateixa estructura però per a una alta, modificació o eliminació (una petició que no torna una llista, sinó una resposta `Response<*>`), i amb un paràmetre opcional `alAcabar: (Boolean) -> Unit` perquè la pantalla sàpiga si l'operació s'ha completat o no.
+
+## Com ho fa servir cada ViewModel
+
+A `UsuarisViewModel`, carregar la llista és només dir quina petició fer i què fer amb la resposta; la resta ja ho fa `carregarLlista`:
+
+```kotlin
+fun carregarUsuaris() {
+    _estatCarrega.value = EstatCarrega.CARREGANT
+    _error.value = null
+    carregarLlista(
+        _error,
+        _estatCarrega,
+        { Api.API().llistaUsuaris() }
+    ) { usuaris ->
+        totsUsuaris = usuaris.map(::aplicarDadesLocals)
+        actualitzaLlista(filtreActual)
+    }
+}
+```
+
+I esborrar un usuari és igual d'esquemàtic amb `executarCanvi`:
+
+```kotlin
+fun eliminar(usuari: Usuari, filtre: FiltreUsuaris) {
+    executarCanvi(
+        _error,
+        { Api.API().deleteUsuari(usuari.id) },
+        {
+            totsUsuaris = totsUsuaris.filterNot { it.id == usuari.id }
+            actualitzaLlista(filtre)
+            _accioEvent.value = AccioUsuari.ELIMINAT
+        }
+    )
+}
+```
+
+`QuestionarisViewModel` fa servir exactament les mateixes dues funcions (`carregarQuestionaris`, `eliminar`, `afegir`, `editar`), canviant només quina petició de `UService` crida i com actualitza la seva pròpia llista (`totsQuestionaris`). El CRUD (què es crea, què es substitueix, quin filtre es reaplica) continua decidint-ho cada ViewModel; només la part de "com parlar amb el servidor i interpretar l'error" és compartida.
+
+## `EstatCarrega`: saber si encara s'està esperant
+
+Com que ara les dades triguen a arribar, necessito que la pantalla sàpiga en quin moment està:
+
+```kotlin
+enum class EstatCarrega { CARREGANT, CARREGAT, ERROR }
+```
+
+Quan `estatCarrega` és `CARREGANT`, la pantalla pot mostrar una barra de progrés; quan és `ERROR`, mostra el missatge guardat a `error`; quan és `CARREGAT`, mostra la llista amb normalitat. Sense això, mentre arriba la resposta la pantalla es veuria buida sense cap explicació, com si no hi hagués cap usuari.
+
+## Com ho he provat
+
+1. Obrir Usuaris amb el mòbil connectat a internet: surt una càrrega breu i després la llista d'usuaris del servidor.
+2. Posar el mòbil en mode avió i tornar a obrir Usuaris: surt el missatge "No s'ha pogut connectar...".
+3. Afegir un usuari: triga una mica més que abans (ara és una petició real) i, quan el servidor confirma, apareix a la llista.
+4. Esborrar un usuari i tornar a obrir l'app: ja no hi és, perquè s'ha esborrat al servidor, no només en memòria.
+5. Editar un usuari dues vegades seguides molt ràpid, sortint de la pantalla abans que acabi la primera petició: no peta ni surt cap error estrany, gràcies a que `viewModelScope` cancel·la la corrutina sola.

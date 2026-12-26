@@ -3,6 +3,7 @@ package com.example.myapplication.activities
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.commit
@@ -23,7 +24,9 @@ class UsuarisActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+        aplicarInsetsSistema()
 
         if (savedInstanceState == null) {
             filtreViewModel.aplicarFiltre(FiltreActivity.filtreFromIntent(intent))

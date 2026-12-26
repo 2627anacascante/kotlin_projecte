@@ -3,6 +3,7 @@ package com.example.myapplication.activities
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat.startActivity
 import androidx.fragment.app.commit
 import com.example.myapplication.R
 import com.example.myapplication.fragments.AjudaFragment

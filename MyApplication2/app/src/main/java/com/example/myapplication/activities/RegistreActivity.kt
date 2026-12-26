@@ -4,7 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat.startActivity
 import androidx.fragment.app.commit
+import com.example.myapplication.activities.AjudaInicialActivity
 import com.example.myapplication.RegistreViewModel
 import com.example.myapplication.R
 import com.example.myapplication.fragments.RegistreFragment
