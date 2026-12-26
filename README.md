@@ -1,3 +1,5 @@
+Video Aplicació, part 8.1 en endevant, a la carpeta drive-> https://drive.google.com/drive/folders/1IVaBAHHqicvgjdy83pdZZnJ3NFWz2jzy?usp=drive_link
+
 Video Aplicació, de la part 05 a la part 06-> link: https://drive.google.com/file/d/1y3pUUMdqpspY5izHf9X5cKEDOb_4YryB/view?usp=sharing
 
 Video Aplicació, part 7.1 i 7.2-> https://drive.google.com/file/d/1c6lZT8F2KN-FuLH9sL74-UuvYf1bVHOP/view?usp=sharing
