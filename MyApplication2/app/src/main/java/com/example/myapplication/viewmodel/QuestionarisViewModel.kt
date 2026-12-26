@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData // Permite modificar datos y notificar
 import androidx.lifecycle.ViewModel // Proporciona un estado que sobrevive a cambios de configuración.
 import com.example.myapplication.Ambit // Importa el tipo que representa el ámbito de un cuestionario.
 import com.example.myapplication.Questionari // Importa el modelo de datos de cada cuestionario.
-import com.example.myapplication.jsonserverdb.Api // Proporciona el servicio Retrofit de la API.
+import com.example.myapplication.service.Api // Proporciona el servicio Retrofit de la API.
 import com.example.myapplication.model.EstatCarrega
 
 class QuestionarisViewModel : ViewModel() { // Declara la clase que gestiona los datos y acciones de cuestionarios.

@@ -1,4 +1,4 @@
-package com.example.myapplication.jsonserverdb // Indica el paquete donde se define la configuración de acceso a la API.
+package com.example.myapplication.service // Indica el paquete donde se define la configuración de acceso a la API.
 
 import com.google.gson.GsonBuilder // Permite crear y configurar el conversor JSON de Gson.
 import retrofit2.Retrofit // Proporciona el cliente que construye las llamadas HTTP definidas en UService.

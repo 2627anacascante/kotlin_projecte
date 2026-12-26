@@ -1,4 +1,4 @@
-package com.example.myapplication.jsonserverdb // Agrupa la interfaz que define las llamadas HTTP del servidor JSON.
+package com.example.myapplication.service // Agrupa la interfaz que define las llamadas HTTP del servidor JSON.
 
 import com.example.myapplication.Questionari // Importa el modelo usado para enviar y recibir cuestionarios.
 import com.example.myapplication.Usuari // Importa el modelo usado para enviar y recibir usuarios.

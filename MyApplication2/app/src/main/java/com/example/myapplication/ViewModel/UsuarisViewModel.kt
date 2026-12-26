@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.LiveData // Permite exponer datos observables de solo lectura a las vistas.
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData // Permite cambiar datos y notificar a las vistas que los observan.
-import com.example.myapplication.jsonserverdb.Api // Proporciona el servicio Retrofit de la API.
+import com.example.myapplication.service.Api // Proporciona el servicio Retrofit de la API.
 import com.example.myapplication.model.AccioUsuari
 import com.example.myapplication.model.EstatCarrega
 import com.example.myapplication.model.EstatFormulari
